@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Sparkles,
   Languages,
@@ -22,9 +22,80 @@ import {
   Clock,
   Heart,
 } from "lucide-react";
+type HospitalRecord = {
+  id: number;
+  name: string;
+  name_hi: string;
+  city: string;
+  type: string;
+  type_hi: string;
+  rating: number;
+  distance_km: number;
+  min_fee: number;
+  max_fee: number;
+  is_open: boolean;
+  specialities: string[];
+  source: string;
+};
 export default function Home() {
   const [isHindi, setIsHindi] = useState(false);
   const [query, setQuery] = useState("");
+  const [backendStatus, setBackendStatus] = useState("checking");
+  const [hospitals, setHospitals] = useState<HospitalRecord[]>([]);
+const [loadingHospitals, setLoadingHospitals] = useState(true);
+const [hospitalError, setHospitalError] = useState(false);
+
+useEffect(() => {
+  const fetchHospitals = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/hospitals`
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch hospitals");
+      }
+
+      const data = await response.json();
+
+      if (!data.success || !Array.isArray(data.hospitals)) {
+        throw new Error("Invalid hospital data");
+      }
+
+      setHospitals(data.hospitals);
+    } catch {
+      setHospitalError(true);
+    } finally {
+      setLoadingHospitals(false);
+    }
+  };
+
+  fetchHospitals();
+}, []);
+
+useEffect(() => {
+  const checkBackend = async () => {
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/health`
+      );
+
+      if (!response.ok) {
+        throw new Error("Backend unavailable");
+      }
+
+      const data = await response.json();
+
+      setBackendStatus(
+        data.status === "healthy" ? "connected" : "disconnected"
+      );
+    } catch {
+      setBackendStatus("disconnected");
+    }
+  };
+
+  checkBackend();
+}, []);
 
 const suggestions = isHindi
   ? ["घुटने में दर्द है", "CBC टेस्ट की कीमत", "दंत चिकित्सक खोजें"]
@@ -106,6 +177,24 @@ const handleSearch = () => {
             <span className="text-xs font-semibold tracking-widest">
               AI CARE ASSISTANT
             </span>
+            <span
+  role="status"
+  className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+    backendStatus === "connected"
+      ? "bg-green-100 text-green-700"
+      : backendStatus === "checking"
+      ? "bg-yellow-100 text-yellow-700"
+      : "bg-red-100 text-red-700"
+  }`}
+>
+  <span className="h-2 w-2 rounded-full bg-current" />
+
+  {backendStatus === "connected"
+    ? "API Connected"
+    : backendStatus === "checking"
+    ? "Checking..."
+    : "API Disconnected"}
+</span>
 
             <button
               onClick={() => setIsHindi(!isHindi)}
@@ -261,32 +350,42 @@ const handleSearch = () => {
 
   <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
 
-    {[
-      {
-        name: isHindi ? "जन सेवा अस्पताल" : "Jan Seva Hospital",
-        type: isHindi ? "मल्टीस्पेशलिटी अस्पताल" : "Multispeciality Hospital",
-        rating: "4.6",
-        distance: "2.4 km",
-        price: "₹335 – ₹455",
-        color: "bg-[#e0f5ee] text-[#007963]",
-      },
-      {
-        name: isHindi ? "निर्मल क्लिनिक" : "Nirmal Clinic",
-        type: isHindi ? "हड्डी रोग विशेषज्ञ" : "Orthopaedic Clinic",
-        rating: "4.8",
-        distance: "1.2 km",
-        price: "₹475 – ₹640",
-        color: "bg-[#e8efff] text-[#5273c7]",
-      },
-      {
-        name: isHindi ? "आरोग्य अस्पताल" : "Aarogya Hospital",
-        type: isHindi ? "मल्टीस्पेशलिटी अस्पताल" : "Multispeciality Hospital",
-        rating: "4.5",
-        distance: "3.8 km",
-        price: "₹400 – ₹550",
-        color: "bg-[#fff0db] text-[#bb7920]",
-      },
-    ].map((hospital) => (
+{loadingHospitals && (
+  <p className="text-[#647772]">
+    {isHindi ? "अस्पताल लोड हो रहे हैं..." : "Loading hospitals..."}
+  </p>
+)}
+
+{hospitalError && (
+  <p className="text-red-600">
+    {isHindi
+      ? "अस्पतालों की जानकारी उपलब्ध नहीं है।"
+      : "Unable to load hospitals."}
+  </p>
+)}
+
+{!loadingHospitals && !hospitalError && hospitals.length === 0 && (
+  <p className="text-[#647772]">
+    {isHindi ? "कोई अस्पताल नहीं मिला।" : "No hospitals found."}
+  </p>
+)}
+
+{hospitals
+  .map((item, index) => ({
+    id: item.id,
+    name: isHindi ? item.name_hi : item.name,
+    type: isHindi ? item.type_hi : item.type,
+    rating: item.rating,
+    distance: `${item.distance_km} km`,
+    price: `₹${item.min_fee} – ₹${item.max_fee}`,
+    isOpen: item.is_open,
+    color: [
+      "bg-[#e0f5ee] text-[#007963]",
+      "bg-[#e8efff] text-[#5273c7]",
+      "bg-[#fff0db] text-[#bb7920]",
+    ][index % 3],
+  }))
+  .map((hospital) => (
       <article
         key={hospital.name}
         className="rounded-2xl border border-[#e1e9e5] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -324,10 +423,16 @@ const handleSearch = () => {
             {hospital.distance}
           </span>
 
-          <span className="flex items-center gap-1 text-[#00856b]">
-            <Clock size={15} />
-            {isHindi ? "खुला है" : "Open now"}
-          </span>
+          <span
+  className={`flex items-center gap-1 ${
+    hospital.isOpen ? "text-[#00856b]" : "text-red-600"
+  }`}
+>
+  <Clock size={15} />
+  {hospital.isOpen
+    ? (isHindi ? "खुला है" : "Open now")
+    : (isHindi ? "बंद है" : "Closed")}
+</span>
 
         </div>
 

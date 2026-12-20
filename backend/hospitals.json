@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "name": "Jan Seva Hospital",
+    "name_hi": "जन सेवा अस्पताल",
+    "city": "Jaipur",
+    "type": "Multispeciality Hospital",
+    "type_hi": "मल्टीस्पेशलिटी अस्पताल",
+    "rating": 4.6,
+    "distance_km": 2.4,
+    "min_fee": 335,
+    "max_fee": 455,
+    "is_open": true,
+    "specialities": [
+      "Orthopaedics",
+      "Cardiology",
+      "General Medicine"
+    ],
+    "source": "Synthetic demo data"
+  },
+  {
+    "id": 2,
+    "name": "Nirmal Clinic",
+    "name_hi": "निर्मल क्लिनिक",
+    "city": "Jaipur",
+    "type": "Orthopaedic Clinic",
+    "type_hi": "हड्डी रोग क्लिनिक",
+    "rating": 4.8,
+    "distance_km": 1.2,
+    "min_fee": 475,
+    "max_fee": 640,
+    "is_open": false,
+    "specialities": [
+      "Orthopaedics",
+      "Physiotherapy"
+    ],
+    "source": "Synthetic demo data"
+  },
+  {
+    "id": 3,
+    "name": "Aarogya Hospital",
+    "name_hi": "आरोग्य अस्पताल",
+    "city": "Jaipur",
+    "type": "Multispeciality Hospital",
+    "type_hi": "मल्टीस्पेशलिटी अस्पताल",
+    "rating": 4.5,
+    "distance_km": 3.8,
+    "min_fee": 400,
+    "max_fee": 550,
+    "is_open": true,
+    "specialities": [
+      "Dentistry",
+      "Orthopaedics",
+      "General Medicine"
+    ],
+    "source": "Synthetic demo data"
+  }
+]

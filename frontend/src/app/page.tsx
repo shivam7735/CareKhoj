@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import CostEstimator from "../components/CostEstimator";
 import { useState, useEffect } from "react";
 import {
   Sparkles,
@@ -39,6 +40,7 @@ type HospitalRecord = {
 };
 export default function Home() {
   const [isHindi, setIsHindi] = useState(false);
+  const [showEstimator, setShowEstimator] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
@@ -182,7 +184,12 @@ const handleSearch = () => {
 
     <span>{isHindi ? "इलाज खोजें" : "Find Care"}</span>
 
-    <span>{isHindi ? "खर्च का अनुमान" : "Estimate"}</span>
+    <span
+  onClick={() => setShowEstimator(true)}
+  className="cursor-pointer"
+>
+  {isHindi ? "खर्च का अनुमान" : "Estimate"}
+</span>
 
     <span>{isHindi ? "तुलना करें" : "Compare"}</span>
 
@@ -336,6 +343,7 @@ const handleSearch = () => {
     {
       icon: Calculator,
       title: isHindi ? "खर्च का अनुमान" : "Estimate Cost",
+      action: () => setShowEstimator(true),
       description: isHindi
         ? "इलाज का खर्च जानें"
         : "Know treatment costs",
@@ -359,7 +367,8 @@ const handleSearch = () => {
     },
   ].map((item) => (
     <div
-      key={item.title}
+  key={item.title}
+  onClick={item.action}
       className="group flex items-center gap-3 rounded-2xl border border-[#e1e9e5] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
     >
       <div
@@ -595,6 +604,13 @@ const handleSearch = () => {
 
   </div>
 </section>
+{showEstimator && (
+  <CostEstimator
+    isHindi={isHindi}
+    onClose={() => setShowEstimator(false)}
+  />
+)}
+
 {selectedHospital && (
   <div className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#dce7e4] bg-white p-6">
     <div className="flex items-start justify-between gap-4">

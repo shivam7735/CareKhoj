@@ -53,6 +53,43 @@ export default function Home() {
   color: string;
 } | null>(null);
 const [savedHospitalIds, setSavedHospitalIds] = useState<number[]>([]);
+const [savedHospitalsLoaded, setSavedHospitalsLoaded] = useState(false);
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    try {
+      const stored = localStorage.getItem("carekhoj-favourites");
+      const parsed: unknown = stored ? JSON.parse(stored) : [];
+
+      const validIds = Array.isArray(parsed)
+        ? parsed.filter(
+            (id): id is number =>
+              typeof id === "number" && Number.isInteger(id)
+          )
+        : [];
+
+      setSavedHospitalIds(validIds);
+    } catch {
+      setSavedHospitalIds([]);
+    } finally {
+      setSavedHospitalsLoaded(true);
+    }
+  }, 0);
+
+  return () => window.clearTimeout(timer);
+}, []);
+useEffect(() => {
+  if (!savedHospitalsLoaded) return;
+
+  try {
+    localStorage.setItem(
+      "carekhoj-favourites",
+      JSON.stringify(savedHospitalIds)
+    );
+  } catch {
+    console.warn("Unable to save favourites in this browser.");
+  }
+}, [savedHospitalIds, savedHospitalsLoaded]);
+
 const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [backendStatus, setBackendStatus] = useState("checking");
   const [hospitals, setHospitals] = useState<HospitalRecord[]>([]);

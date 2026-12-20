@@ -1,0 +1,70 @@
+{
+  "currency": "INR",
+  "source": "Synthetic demonstration data",
+  "disclaimer": "Indicative estimates only. Actual medical expenses may vary.",
+  "diagnostics": [
+    {
+      "id": "cbc",
+      "name": "Complete Blood Count (CBC)",
+      "name_hi": "पूर्ण रक्त गणना",
+      "min_cost": 200,
+      "max_cost": 500
+    },
+    {
+      "id": "xray",
+      "name": "X-Ray",
+      "name_hi": "एक्स-रे",
+      "min_cost": 300,
+      "max_cost": 800
+    },
+    {
+      "id": "ecg",
+      "name": "ECG",
+      "name_hi": "ईसीजी",
+      "min_cost": 200,
+      "max_cost": 600
+    },
+    {
+      "id": "blood_sugar",
+      "name": "Blood Sugar Test",
+      "name_hi": "ब्लड शुगर टेस्ट",
+      "min_cost": 80,
+      "max_cost": 250
+    },
+    {
+      "id": "ultrasound",
+      "name": "Ultrasound",
+      "name_hi": "अल्ट्रासाउंड",
+      "min_cost": 600,
+      "max_cost": 1500
+    },
+    {
+      "id": "mri",
+      "name": "MRI",
+      "name_hi": "एमआरआई",
+      "min_cost": 3000,
+      "max_cost": 8000
+    },
+    {
+      "id": "ct_scan",
+      "name": "CT Scan",
+      "name_hi": "सीटी स्कैन",
+      "min_cost": 2000,
+      "max_cost": 6000
+    }
+  ],
+  "additional_expenses": {
+    "medicines": {
+      "min_cost": 100,
+      "max_cost": 500
+    },
+    "transport_per_km": {
+      "min_cost": 10,
+      "max_cost": 25
+    },
+    "follow_up": {
+      "min_cost": 200,
+      "max_cost": 500
+    }
+  }
+}

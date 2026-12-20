@@ -42,6 +42,16 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
+  const [selectedHospital, setSelectedHospital] = useState<{
+  id: number;
+  name: string;
+  type: string;
+  rating: number;
+  distance: string;
+  price: string;
+  isOpen: boolean;
+  color: string;
+} | null>(null);
   const [backendStatus, setBackendStatus] = useState("checking");
   const [hospitals, setHospitals] = useState<HospitalRecord[]>([]);
 const [loadingHospitals, setLoadingHospitals] = useState(true);
@@ -488,10 +498,14 @@ const handleSearch = () => {
               {hospital.price}
             </span>
 
-            <span className="flex items-center gap-1 text-sm font-medium text-[#006d5c]">
-              {isHindi ? "विवरण देखें" : "View details"}
-              <ArrowRight size={16} />
-            </span>
+            <button
+  type="button"
+  onClick={() => setSelectedHospital(hospital)}
+  className="flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-[#00856f] transition duration-150 hover:bg-[#e0f4ed] active:scale-95 active:bg-[#bfe8db] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00856f]"
+>
+  {isHindi ? "विवरण देखें" : "View details"}
+  <ArrowRight size={16} />
+</button>
           </div>
         </div>
 
@@ -500,7 +514,44 @@ const handleSearch = () => {
 
   </div>
 </section>
+{selectedHospital && (
+  <div className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#dce7e4] bg-white p-6">
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <h2 className="text-2xl font-bold text-[#153b36]">
+          {selectedHospital.name}
+        </h2>
+        <p className="mt-2 text-[#647772]">
+          {selectedHospital.type}
+        </p>
+      </div>
 
+      <button
+        type="button"
+        onClick={() => setSelectedHospital(null)}
+        className="cursor-pointer rounded-lg border border-[#c8dfd7] px-4 py-2 text-sm font-medium text-[#00856f] transition duration-150 hover:bg-[#e0f4ed] active:scale-95 active:bg-[#bfe8db] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00856f]"
+      >
+        {isHindi ? "बंद करें" : "Close"}
+      </button>
+    </div>
+
+    <p className="mt-4">
+      {isHindi ? "रेटिंग" : "Rating"}: {selectedHospital.rating}
+    </p>
+    <p>
+      {isHindi ? "दूरी" : "Distance"}: {selectedHospital.distance}
+    </p>
+    <p>
+      {isHindi ? "अनुमानित परामर्श शुल्क" : "Estimated consultation fee"}:
+      {" "}{selectedHospital.price}
+    </p>
+    <p className="mt-2">
+      {selectedHospital.isOpen
+        ? isHindi ? "अभी खुला है" : "Open now"
+        : isHindi ? "बंद है" : "Closed"}
+    </p>
+  </div>
+)}
     </main>
   );
 }

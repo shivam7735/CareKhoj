@@ -1,0 +1,359 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import {
+  Sparkles,
+  Languages,
+  Mic,
+  ArrowUp,
+  HeartPulse,
+  MapPin,
+  ChevronDown,
+  UserRound,
+    Stethoscope,
+  Calculator,
+  Scale,
+  ClipboardList,
+  ArrowRight,
+    Hospital,
+  Star,
+  Navigation,
+  Clock,
+  Heart,
+} from "lucide-react";
+export default function Home() {
+  const [isHindi, setIsHindi] = useState(false);
+  const [query, setQuery] = useState("");
+
+const suggestions = isHindi
+  ? ["घुटने में दर्द है", "CBC टेस्ट की कीमत", "दंत चिकित्सक खोजें"]
+  : ["My knee hurts", "Cost of a CBC test", "Find a dentist"];
+
+const handleSearch = () => {
+  if (!query.trim()) return;
+
+  alert(query);
+};
+
+  return (
+    <main className="min-h-screen bg-[#f7f9f7] px-5 py-8">
+      {/* Navigation Bar */}
+<header className="mx-auto mb-8 flex max-w-[1180px] flex-wrap items-center justify-between gap-4">
+
+  {/* Logo */}
+  <div className="flex items-center gap-2">
+    <HeartPulse size={32} className="text-[#006d5c]" />
+
+    <span className="text-2xl font-bold tracking-tight text-[#143431]">
+      Care<span className="text-[#008574]">Khoj</span>
+    </span>
+  </div>
+
+  {/* Navigation Links */}
+  <nav className="order-last flex w-full gap-6 overflow-x-auto whitespace-nowrap text-sm font-medium text-[#526663] lg:order-none lg:w-auto lg:gap-8">
+    <span className="font-semibold text-[#006d5c]">
+      {isHindi ? "होम" : "Home"}
+    </span>
+
+    <span>{isHindi ? "इलाज खोजें" : "Find Care"}</span>
+
+    <span>{isHindi ? "खर्च का अनुमान" : "Estimate"}</span>
+
+    <span>{isHindi ? "तुलना करें" : "Compare"}</span>
+
+    <span>{isHindi ? "मेरी योजना" : "My Plan"}</span>
+  </nav>
+
+  {/* Location and Profile */}
+  <div className="flex items-center gap-5">
+    <div className="flex items-center gap-1 text-sm font-medium text-[#143431]">
+      <MapPin size={18} className="text-[#006d5c]" />
+      {isHindi ? "जयपुर" : "Jaipur"}
+      <ChevronDown size={16} />
+    </div>
+
+    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d0f0e9] text-[#006d5c]">
+      <UserRound size={21} />
+    </div>
+  </div>
+
+</header>
+
+      <section className="relative mx-auto max-w-[1180px] overflow-hidden rounded-3xl bg-[#d0f0e9]">
+
+        {/* Hero illustration */}
+        <div className="absolute right-0 top-0 h-full w-[48%]">
+          <Image
+            src="/hero.png"
+            alt="Healthcare assistance"
+            fill
+            priority
+            sizes="(max-width: 768px) 50vw, 560px"
+            className="object-cover object-[center_20%]"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-[#d0f0e9] via-transparent to-transparent" />
+        </div>
+
+        {/* Hero content */}
+        <div className="relative z-10 w-[65%] px-5 py-12 md:w-[60%] md:px-12 md:py-10">
+
+          <div className="flex flex-wrap items-center gap-3 text-[#006452]">
+
+            <Sparkles size={18} />
+
+            <span className="text-xs font-semibold tracking-widest">
+              AI CARE ASSISTANT
+            </span>
+
+            <button
+              onClick={() => setIsHindi(!isHindi)}
+              className="flex cursor-pointer items-center gap-2 border-l border-[#85bcb0] pl-3 text-sm font-medium"
+            >
+              <Languages size={17} />
+              {isHindi ? "English" : "हिन्दी"}
+            </button>
+
+          </div>
+
+          <h1
+            className="mt-5 text-3xl leading-tight tracking-tight text-[#143431] md:text-5xl"
+            style={{ fontFamily: "Georgia, serif" }}
+          >
+            {isHindi
+              ? "आज मैं आपकी क्या मदद करूँ?"
+              : "How can I help you today?"}
+          </h1>
+          {/* Search Bar */}
+<form
+  onSubmit={(e) => {
+    e.preventDefault();
+    handleSearch();
+  }}
+  className="mt-6 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-lg shadow-emerald-900/10"
+>
+  <button
+    type="button"
+    aria-label="Microphone"
+    disabled
+    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e8f6f1] text-[#006d5c]"
+  >
+    <Mic size={22} />
+  </button>
+
+  <input
+    type="text"
+    value={query}
+    onChange={(e) => setQuery(e.target.value)}
+    aria-label="Healthcare question"
+    placeholder={
+      isHindi
+        ? "लक्षण या खर्च के बारे में पूछें..."
+        : "Describe a symptom or ask about costs..."
+    }
+    className="min-w-0 flex-1 bg-transparent text-base text-[#143431] outline-none placeholder:text-gray-400"
+  />
+
+  <button
+    type="submit"
+    aria-label="Submit question"
+    className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#006d5c] text-white transition hover:bg-[#005347]"
+  >
+    <ArrowUp size={22} />
+  </button>
+</form>
+
+{/* Suggested Questions */}
+<div className="mt-5 flex flex-wrap gap-2">
+  {suggestions.map((suggestion) => (
+    <button
+      key={suggestion}
+      onClick={() => setQuery(suggestion)}
+      className="cursor-pointer rounded-full border border-[#91c5b9] bg-white/30 px-4 py-2 text-sm text-[#1e544b] transition hover:bg-white/70"
+    >
+      {suggestion}
+    </button>
+  ))}
+</div>
+
+        </div>
+
+      </section>
+      {/* Quick Actions */}
+<section className="mx-auto mt-7 grid max-w-[1180px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {[
+    {
+      icon: Stethoscope,
+      title: isHindi ? "इलाज खोजें" : "Find Care",
+      description: isHindi
+        ? "नज़दीकी डॉक्टर और अस्पताल"
+        : "Doctors & hospitals nearby",
+      color: "bg-[#def5eb] text-[#00856b]",
+    },
+    {
+      icon: Calculator,
+      title: isHindi ? "खर्च का अनुमान" : "Estimate Cost",
+      description: isHindi
+        ? "इलाज का खर्च जानें"
+        : "Know treatment costs",
+      color: "bg-[#fff0d9] text-[#c58121]",
+    },
+    {
+      icon: Scale,
+      title: isHindi ? "तुलना करें" : "Compare",
+      description: isHindi
+        ? "अस्पतालों की तुलना करें"
+        : "Compare care options",
+      color: "bg-[#e8edff] text-[#586fc5]",
+    },
+    {
+      icon: ClipboardList,
+      title: isHindi ? "मेरी योजना" : "My Plan",
+      description: isHindi
+        ? "बजट और खर्च संभालें"
+        : "Track budget & expenses",
+      color: "bg-[#f3e8ff] text-[#9360bd]",
+    },
+  ].map((item) => (
+    <div
+      key={item.title}
+      className="group flex items-center gap-3 rounded-2xl border border-[#e1e9e5] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+    >
+      <div
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.color}`}
+      >
+        <item.icon size={24} strokeWidth={1.8} />
+      </div>
+
+      <div className="flex-1">
+        <h3 className="text-base font-semibold text-[#143431]">
+          {item.title}
+        </h3>
+
+        <p className="mt-1 text-xs leading-relaxed text-[#647772]">
+          {item.description}
+        </p>
+      </div>
+
+      <ArrowRight
+        size={17}
+        className="shrink-0 text-[#78928b] transition-transform group-hover:translate-x-1"
+      />
+    </div>
+  ))}
+</section>
+{/* Nearby Hospitals */}
+<section className="mx-auto mt-10 max-w-[1180px]">
+
+  <div className="mb-6 flex items-center justify-between">
+    <h2
+      className="text-3xl tracking-tight text-[#143431]"
+      style={{ fontFamily: "Georgia, serif" }}
+    >
+      {isHindi ? "जयपुर में स्वास्थ्य सेवाएँ" : "Care in Jaipur"}
+    </h2>
+
+    <span className="text-xs text-[#647772]">
+      {isHindi ? "नमूना डेटा" : "Sample data"}
+    </span>
+  </div>
+
+  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+
+    {[
+      {
+        name: isHindi ? "जन सेवा अस्पताल" : "Jan Seva Hospital",
+        type: isHindi ? "मल्टीस्पेशलिटी अस्पताल" : "Multispeciality Hospital",
+        rating: "4.6",
+        distance: "2.4 km",
+        price: "₹335 – ₹455",
+        color: "bg-[#e0f5ee] text-[#007963]",
+      },
+      {
+        name: isHindi ? "निर्मल क्लिनिक" : "Nirmal Clinic",
+        type: isHindi ? "हड्डी रोग विशेषज्ञ" : "Orthopaedic Clinic",
+        rating: "4.8",
+        distance: "1.2 km",
+        price: "₹475 – ₹640",
+        color: "bg-[#e8efff] text-[#5273c7]",
+      },
+      {
+        name: isHindi ? "आरोग्य अस्पताल" : "Aarogya Hospital",
+        type: isHindi ? "मल्टीस्पेशलिटी अस्पताल" : "Multispeciality Hospital",
+        rating: "4.5",
+        distance: "3.8 km",
+        price: "₹400 – ₹550",
+        color: "bg-[#fff0db] text-[#bb7920]",
+      },
+    ].map((hospital) => (
+      <article
+        key={hospital.name}
+        className="rounded-2xl border border-[#e1e9e5] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+      >
+        <div className="flex items-start justify-between">
+          <div
+            className={`flex h-14 w-14 items-center justify-center rounded-2xl ${hospital.color}`}
+          >
+            <Hospital size={28} />
+          </div>
+
+          <Heart size={21} className="text-[#91a59e]" />
+        </div>
+
+        <h3 className="mt-5 text-xl font-semibold text-[#143431]">
+          {hospital.name}
+        </h3>
+
+        <p className="mt-1 text-sm text-[#647772]">
+          {hospital.type}
+        </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+
+          <span className="flex items-center gap-1 font-medium text-[#143431]">
+            <Star
+              size={16}
+              className="fill-amber-400 text-amber-400"
+            />
+            {hospital.rating}
+          </span>
+
+          <span className="flex items-center gap-1 text-[#647772]">
+            <Navigation size={15} />
+            {hospital.distance}
+          </span>
+
+          <span className="flex items-center gap-1 text-[#00856b]">
+            <Clock size={15} />
+            {isHindi ? "खुला है" : "Open now"}
+          </span>
+
+        </div>
+
+        <div className="mt-5 border-t border-[#e7eeeb] pt-5">
+          <p className="text-xs text-[#647772]">
+            {isHindi ? "अनुमानित परामर्श शुल्क" : "Estimated consultation fee"}
+          </p>
+
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xl font-semibold text-[#006d5c]">
+              {hospital.price}
+            </span>
+
+            <span className="flex items-center gap-1 text-sm font-medium text-[#006d5c]">
+              {isHindi ? "विवरण देखें" : "View details"}
+              <ArrowRight size={16} />
+            </span>
+          </div>
+        </div>
+
+      </article>
+    ))}
+
+  </div>
+</section>
+
+    </main>
+  );
+}

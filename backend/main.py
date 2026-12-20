@@ -36,11 +36,29 @@ def health_check():
     }
 
 @app.get("/hospitals")
-def get_hospitals():
+def get_hospitals(
+    speciality: str | None = None,
+    open_now: bool = False
+):
     file_path = Path(__file__).parent / "hospitals.json"
 
     with open(file_path, "r", encoding="utf-8") as file:
         hospitals = json.load(file)
+        if speciality and speciality.strip():
+         hospitals = [
+            hospital
+            for hospital in hospitals
+            if any(
+                speciality.strip().lower() == s.lower()
+                for s in hospital["specialities"]
+            )
+        ]
+    if open_now:
+        hospitals = [
+            hospital
+            for hospital in hospitals
+            if hospital["is_open"]
+        ]
 
     return {
         "success": True,

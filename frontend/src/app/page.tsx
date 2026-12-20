@@ -40,6 +40,8 @@ type HospitalRecord = {
 export default function Home() {
   const [isHindi, setIsHindi] = useState(false);
   const [query, setQuery] = useState("");
+  const [selectedSpeciality, setSelectedSpeciality] = useState("");
+  const [openNow, setOpenNow] = useState(false);
   const [backendStatus, setBackendStatus] = useState("checking");
   const [hospitals, setHospitals] = useState<HospitalRecord[]>([]);
 const [loadingHospitals, setLoadingHospitals] = useState(true);
@@ -47,9 +49,11 @@ const [hospitalError, setHospitalError] = useState(false);
 
 useEffect(() => {
   const fetchHospitals = async () => {
+    setLoadingHospitals(true);
+setHospitalError(false);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/hospitals`
+        `${process.env.NEXT_PUBLIC_API_URL}/hospitals?speciality=${encodeURIComponent(selectedSpeciality)}&open_now=${openNow}`
       );
 
       if (!response.ok) {
@@ -71,7 +75,7 @@ useEffect(() => {
   };
 
   fetchHospitals();
-}, []);
+}, [selectedSpeciality, openNow]);
 
 useEffect(() => {
   const checkBackend = async () => {
@@ -95,7 +99,7 @@ useEffect(() => {
   };
 
   checkBackend();
-}, []);
+}, [selectedSpeciality]);
 
 const suggestions = isHindi
   ? ["घुटने में दर्द है", "CBC टेस्ट की कीमत", "दंत चिकित्सक खोजें"]
@@ -347,6 +351,44 @@ const handleSearch = () => {
       {isHindi ? "नमूना डेटा" : "Sample data"}
     </span>
   </div>
+<div className="mb-6">
+  <select
+    aria-label={isHindi ? "विशेषता चुनें" : "Select speciality"}
+    value={selectedSpeciality}
+    onChange={(e) => setSelectedSpeciality(e.target.value)}
+    className="cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-5 py-3 text-sm text-[#153b35] outline-none focus:ring-2 focus:ring-[#00856b]"
+  >
+    <option value="">
+      {isHindi ? "सभी विशेषताएँ" : "All Specialities"}
+    </option>
+    <option value="Orthopaedics">
+      {isHindi ? "हड्डी रोग" : "Orthopaedics"}
+    </option>
+    <option value="Cardiology">
+      {isHindi ? "हृदय रोग" : "Cardiology"}
+    </option>
+    <option value="Dentistry">
+      {isHindi ? "दंत चिकित्सा" : "Dentistry"}
+    </option>
+    <option value="Physiotherapy">
+      {isHindi ? "फिजियोथेरेपी" : "Physiotherapy"}
+    </option>
+    <option value="General Medicine">
+      {isHindi ? "सामान्य चिकित्सा" : "General Medicine"}
+    </option>
+  </select>
+
+<label className="ml-5 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#153b35]">
+  <input
+    type="checkbox"
+    checked={openNow}
+    onChange={(e) => setOpenNow(e.target.checked)}
+    className="h-4 w-4 cursor-pointer accent-[#00856b]"
+  />
+  {isHindi ? "अभी खुला है" : "Open Now"}
+</label>
+
+</div>
 
   <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
 

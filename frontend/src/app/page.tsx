@@ -52,6 +52,8 @@ export default function Home() {
   isOpen: boolean;
   color: string;
 } | null>(null);
+const [savedHospitalIds, setSavedHospitalIds] = useState<number[]>([]);
+const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [backendStatus, setBackendStatus] = useState("checking");
   const [hospitals, setHospitals] = useState<HospitalRecord[]>([]);
 const [loadingHospitals, setLoadingHospitals] = useState(true);
@@ -397,6 +399,15 @@ const handleSearch = () => {
   />
   {isHindi ? "अभी खुला है" : "Open Now"}
 </label>
+<label className="flex cursor-pointer items-center gap-2 text-[#153b36]">
+  <input
+    type="checkbox"
+    checked={showSavedOnly}
+    onChange={(event) => setShowSavedOnly(event.target.checked)}
+    className="h-4 w-4 cursor-pointer accent-[#00856f]"
+  />
+  {isHindi ? "केवल पसंदीदा" : "Saved only"}
+</label>
 
 </div>
 
@@ -416,9 +427,17 @@ const handleSearch = () => {
   </p>
 )}
 
-{!loadingHospitals && !hospitalError && hospitals.length === 0 && (
+{!loadingHospitals && !hospitalError && hospitals.filter((hospital) =>
+  !showSavedOnly || savedHospitalIds.includes(hospital.id)
+).length === 0 && (
   <p className="text-[#647772]">
-    {isHindi ? "कोई अस्पताल नहीं मिला।" : "No hospitals found."}
+    {showSavedOnly
+  ? isHindi
+    ? "इन फ़िल्टरों से मेल खाने वाला कोई पसंदीदा अस्पताल नहीं मिला।"
+    : "No saved hospitals match these filters."
+  : isHindi
+    ? "कोई अस्पताल नहीं मिला।"
+    : "No hospitals found."}
   </p>
 )}
 
@@ -437,7 +456,11 @@ const handleSearch = () => {
       "bg-[#fff0db] text-[#bb7920]",
     ][index % 3],
   }))
-  .map((hospital) => (
+  .filter((hospital) =>
+  !showSavedOnly || savedHospitalIds.includes(hospital.id)
+)
+.map((hospital) => (
+      
       <article
         key={hospital.name}
         className="rounded-2xl border border-[#e1e9e5] bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -449,7 +472,28 @@ const handleSearch = () => {
             <Hospital size={28} />
           </div>
 
-          <Heart size={21} className="text-[#91a59e]" />
+          <button
+  type="button"
+  aria-label={`${isHindi ? "पसंदीदा" : "Favourite"}: ${hospital.name}`}
+  aria-pressed={savedHospitalIds.includes(hospital.id)}
+  onClick={() =>
+    setSavedHospitalIds((previous) =>
+      previous.includes(hospital.id)
+        ? previous.filter((id) => id !== hospital.id)
+        : [...previous, hospital.id]
+    )
+  }
+  className="cursor-pointer rounded-full p-2 transition hover:bg-rose-50 active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+>
+  <Heart
+    size={21}
+    className={
+      savedHospitalIds.includes(hospital.id)
+        ? "fill-rose-500 text-rose-500"
+        : "text-[#91a59e]"
+    }
+  />
+</button>
         </div>
 
         <h3 className="mt-5 text-xl font-semibold text-[#143431]">

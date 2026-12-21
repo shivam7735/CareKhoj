@@ -171,6 +171,11 @@ export default function HospitalComparison({
       }
 
       setComparisons(data.comparisons);
+      window.setTimeout(() => {
+  document
+    .getElementById("comparison-results")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}, 100);
     } catch {
       setError("compare");
     } finally {
@@ -437,7 +442,7 @@ export default function HospitalComparison({
             )}
 
             {comparisons.length > 0 && (
-              <div className="mt-8">
+              <div id="comparison-results" className="mt-8">
                 <h3 className="mb-1 text-xl font-bold text-[#143431]">
                   {t("Comparison results", "तुलना के नतीजे")}
                 </h3>
@@ -448,6 +453,24 @@ export default function HospitalComparison({
                     "नतीजे अनुमानित औसत खर्च के अनुसार क्रम में हैं।"
                   )}
                 </p>
+                <div className="mb-5 rounded-2xl border border-[#b8dfd3] bg-[#f1fbf7] p-4">
+  <p className="text-sm font-semibold text-[#00856c]">
+    {t("Recommended option", "सुझाया गया विकल्प")}
+  </p>
+
+  <p className="mt-1 text-lg font-bold text-[#143431]">
+    {isHindi
+      ? comparisons[0].hospital.name_hi
+      : comparisons[0].hospital.name}
+  </p>
+
+  <p className="mt-2 text-sm leading-6 text-[#47615b]">
+    {t(
+      "This option has the lowest estimated average cost among the selected hospitals. Review distance, availability, and your care needs before deciding.",
+      "चुने गए अस्पतालों में इसकी अनुमानित औसत लागत सबसे कम है। निर्णय लेने से पहले दूरी, उपलब्धता और अपनी स्वास्थ्य आवश्यकताओं पर भी विचार करें।"
+    )}
+  </p>
+</div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
                   {comparisons.map((item, index) => (

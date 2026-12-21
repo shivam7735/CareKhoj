@@ -1,3 +1,4 @@
+import os
 import json
 from pathlib import Path
 from fastapi import FastAPI
@@ -16,9 +17,13 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:3001"
-    ],
+    origin.strip()
+    for origin in os.getenv(
+        "FRONTEND_ORIGIN",
+        "http://localhost:3000,http://localhost:3001"
+    ).split(",")
+    if origin.strip()
+],
     allow_methods=["*"],
     allow_headers=["*"],
 )

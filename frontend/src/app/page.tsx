@@ -3,6 +3,7 @@
 import Image from "next/image";
 import CostEstimator from "../components/CostEstimator";
 import HospitalComparison from "../components/HospitalComparison";
+import MyPlan from "../components/MyPlan";
 import { useState, useEffect } from "react";
 import {
   Sparkles,
@@ -43,6 +44,7 @@ export default function Home() {
   const [isHindi, setIsHindi] = useState(false);
   const [showEstimator, setShowEstimator] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
+  const [showMyPlan, setShowMyPlan] = useState(false);
   const [query, setQuery] = useState("");
   const [assistantReply, setAssistantReply] = useState("");
 const [assistantEmergency, setAssistantEmergency] = useState(false);
@@ -239,7 +241,12 @@ const handleSearch = async () => {
   {isHindi ? "तुलना करें" : "Compare"}
 </span>
 
-    <span>{isHindi ? "मेरी योजना" : "My Plan"}</span>
+    <span
+  onClick={() => setShowMyPlan(true)}
+  className="cursor-pointer"
+>
+  {isHindi ? "मेरी योजना" : "My Plan"}
+</span>
   </nav>
 
   {/* Location and Profile */}
@@ -451,6 +458,7 @@ const handleSearch = async () => {
     {
       icon: ClipboardList,
       title: isHindi ? "मेरी योजना" : "My Plan",
+      action: () => setShowMyPlan(true),
       description: isHindi
         ? "बजट और खर्च संभालें"
         : "Track budget & expenses",
@@ -706,6 +714,13 @@ const handleSearch = async () => {
   <HospitalComparison
     isHindi={isHindi}
     onClose={() => setShowComparison(false)}
+  />
+)}
+
+{showMyPlan && (
+  <MyPlan
+    isHindi={isHindi}
+    onClose={() => setShowMyPlan(false)}
   />
 )}
 

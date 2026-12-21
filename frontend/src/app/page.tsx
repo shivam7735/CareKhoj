@@ -44,6 +44,10 @@ export default function Home() {
   const [showEstimator, setShowEstimator] = useState(false);
   const [showComparison, setShowComparison] = useState(false);
   const [query, setQuery] = useState("");
+  const [assistantReply, setAssistantReply] = useState("");
+const [assistantEmergency, setAssistantEmergency] = useState(false);
+const [assistantLoading, setAssistantLoading] = useState(false);
+const [assistantError, setAssistantError] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
   const [selectedHospital, setSelectedHospital] = useState<{
@@ -158,10 +162,45 @@ const suggestions = isHindi
   ? ["घुटने में दर्द है", "CBC टेस्ट की कीमत", "दंत चिकित्सक खोजें"]
   : ["My knee hurts", "Cost of a CBC test", "Find a dentist"];
 
-const handleSearch = () => {
-  if (!query.trim()) return;
+const handleSearch = async () => {
+  const message = query.trim();
 
-  alert(query);
+  if (!message || assistantLoading) return;
+
+  setAssistantLoading(true);
+  setAssistantError("");
+  setAssistantReply("");
+  setAssistantEmergency(false);
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/assistant`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.reply) {
+      throw new Error("Assistant request failed");
+    }
+
+    setAssistantReply(data.reply);
+    setAssistantEmergency(Boolean(data.emergency));
+  } catch {
+    setAssistantError(
+      isHindi
+        ? "सहायक से उत्तर प्राप्त नहीं हुआ। कृपया दोबारा प्रयास करें।"
+        : "Unable to get a response from the assistant. Please try again."
+    );
+  } finally {
+    setAssistantLoading(false);
+  }
 };
 
   return (
@@ -312,10 +351,11 @@ const handleSearch = () => {
   />
 
   <button
-    type="submit"
-    aria-label="Submit question"
-    className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#006d5c] text-white transition hover:bg-[#005347]"
-  >
+  type="submit"
+  disabled={assistantLoading}
+  aria-label="Submit question"
+  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#006d5c] text-white transition hover:bg-[#005347] disabled:cursor-not-allowed disabled:opacity-60"
+>
     <ArrowUp size={22} />
   </button>
 </form>
@@ -332,7 +372,50 @@ const handleSearch = () => {
     </button>
   ))}
 </div>
+{assistantLoading && (
+  <div className="mt-5 rounded-2xl border border-[#91c5b9] bg-white/80 p-4 text-sm text-[#1e544b]">
+    {isHindi ? "सहायक उत्तर तैयार कर रहा है..." : "CareKhoj is preparing a response..."}
+  </div>
+)}
 
+{assistantError && (
+  <div
+    role="alert"
+    className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+  >
+    {assistantError}
+  </div>
+)}
+
+{assistantReply && (
+  <div
+    role="status"
+    className={`mt-5 rounded-2xl border p-4 text-sm leading-relaxed ${
+      assistantEmergency
+        ? "border-red-300 bg-red-50 text-red-900"
+        : "border-[#91c5b9] bg-white/90 text-[#143431]"
+    }`}
+  >
+    {assistantEmergency && (
+      <p className="mb-2 font-semibold">
+        {isHindi ? "तुरंत सहायता लें" : "Seek emergency help now"}
+      </p>
+    )}
+
+    <p className="whitespace-pre-wrap">
+  {assistantReply
+    .replace(/\*\*/g, "")
+    .replace(/^[-*]\s*/gm, "")}
+</p>
+    {!assistantEmergency && (
+      <p className="mt-3 text-xs text-[#647772]">
+        {isHindi
+          ? "यह सामान्य जानकारी है, चिकित्सा निदान या उपचार का विकल्प नहीं।"
+          : "This is general information, not a medical diagnosis or treatment plan."}
+      </p>
+    )}
+  </div>
+)}
         </div>
 
       </section>

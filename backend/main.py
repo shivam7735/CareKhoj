@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from backend.cost_engine import estimate_cost
+from backend.ai_engine import get_assistant_response
 
 app = FastAPI(
     title="CareKhoj API",
@@ -75,6 +76,9 @@ class CostEstimateRequest(BaseModel):
     include_transport: bool = True
     include_follow_up: bool = False
     budget: int | None = Field(default=None, ge=0)
+
+class AssistantRequest(BaseModel):
+        message: str = Field(min_length=1, max_length=1000)
 
 
 @app.get("/diagnostics")
@@ -218,3 +222,19 @@ def compare_hospitals(request: HospitalComparisonRequest):
             "Lower estimated cost does not indicate better medical care."
         )
     }
+
+@app.post("/assistant")
+def ask_assistant(request: AssistantRequest):
+    try:
+        result = get_assistant_response(request.message)
+
+        return {
+            "success": True,
+            **result,
+        }
+
+    except RuntimeError as error:
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        )

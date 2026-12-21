@@ -767,42 +767,92 @@ const handleSearch = async () => {
 )}
 
 {selectedHospital && (
-  <div className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#dce7e4] bg-white p-6">
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <h2 className="text-2xl font-bold text-[#153b36]">
-          {selectedHospital.name}
-        </h2>
-        <p className="mt-2 text-[#647772]">
-          {selectedHospital.type}
-        </p>
-      </div>
+  <div className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#d7e3df] bg-white p-6 shadow-sm">
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <p className="text-sm font-semibold uppercase tracking-wide text-[#00856c]">
+        {isHindi ? "अस्पताल विवरण" : "Hospital details"}
+      </p>
 
-      <button
-        type="button"
-        onClick={() => setSelectedHospital(null)}
-        className="cursor-pointer rounded-lg border border-[#c8dfd7] px-4 py-2 text-sm font-medium text-[#00856f] transition duration-150 hover:bg-[#e0f4ed] active:scale-95 active:bg-[#bfe8db] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00856f]"
-      >
-        {isHindi ? "बंद करें" : "Close"}
-      </button>
+      <h2 className="mt-1 text-2xl font-bold text-[#153b36]">
+        {selectedHospital.name}
+      </h2>
+
+      <p className="mt-1 text-[#647772]">
+        {selectedHospital.type}
+      </p>
     </div>
 
-    <p className="mt-4">
-      {isHindi ? "रेटिंग" : "Rating"}: {selectedHospital.rating}
-    </p>
-    <p>
-      {isHindi ? "दूरी" : "Distance"}: {selectedHospital.distance}
-    </p>
-    <p>
-      {isHindi ? "अनुमानित परामर्श शुल्क" : "Estimated consultation fee"}:
-      {" "}{selectedHospital.price}
-    </p>
-    <p className="mt-2">
-      {selectedHospital.isOpen
-        ? isHindi ? "अभी खुला है" : "Open now"
-        : isHindi ? "बंद है" : "Closed"}
-    </p>
+    <button
+      type="button"
+      onClick={() => setSelectedHospital(null)}
+      className="cursor-pointer rounded-lg border border-[#cfe1dc] px-4 py-2 text-sm font-medium text-[#00856c] hover:bg-[#f2faf7]"
+    >
+      {isHindi ? "बंद करें" : "Close"}
+    </button>
   </div>
+
+  <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="rounded-xl bg-[#f2faf7] p-4">
+      <p className="text-sm text-[#647772]">
+        {isHindi ? "रेटिंग" : "Rating"}
+      </p>
+      <p className="mt-1 text-lg font-bold text-[#153b36]">
+        ★ {selectedHospital.rating}
+      </p>
+    </div>
+
+    <div className="rounded-xl bg-[#f2faf7] p-4">
+      <p className="text-sm text-[#647772]">
+        {isHindi ? "दूरी" : "Distance"}
+      </p>
+      <p className="mt-1 text-lg font-bold text-[#153b36]">
+        {selectedHospital.distance}
+      </p>
+    </div>
+
+    <div className="rounded-xl bg-[#f2faf7] p-4">
+      <p className="text-sm text-[#647772]">
+        {isHindi ? "परामर्श शुल्क" : "Consultation fee"}
+      </p>
+      <p className="mt-1 text-lg font-bold text-[#153b36]">
+        {selectedHospital.price}
+      </p>
+    </div>
+
+    <div className="rounded-xl bg-[#f2faf7] p-4">
+      <p className="text-sm text-[#647772]">
+        {isHindi ? "स्थिति" : "Availability"}
+      </p>
+      <p
+        className={`mt-1 text-lg font-bold ${
+          selectedHospital.isOpen
+            ? "text-[#00856c]"
+            : "text-red-600"
+        }`}
+      >
+        {selectedHospital.isOpen
+          ? isHindi
+            ? "अभी खुला है"
+            : "Open now"
+          : isHindi
+            ? "बंद है"
+            : "Closed"}
+      </p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    onClick={() => {
+      setSelectedHospital(null);
+      setShowEstimator(true);
+    }}
+    className="mt-6 cursor-pointer rounded-xl bg-[#00856c] px-5 py-3 font-semibold text-white hover:bg-[#006f5b]"
+  >
+    {isHindi ? "लागत का अनुमान लें" : "Estimate cost for this hospital"}
+  </button>
+</div>
 )}
     </main>
   );

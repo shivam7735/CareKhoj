@@ -23,6 +23,22 @@ type Diagnostic = {
   max_cost: number;
 };
 
+type Treatment = {
+  id: string;
+  name: string;
+  name_hi: string;
+  min_cost: number;
+  max_cost: number;
+};
+
+type RoomCategory = {
+  id: string;
+  name: string;
+  name_hi: string;
+  min_cost: number;
+  max_cost: number;
+};
+
 type Comparison = {
   hospital: Hospital;
   estimate: {
@@ -49,6 +65,10 @@ export default function HospitalComparison({
 }: Props) {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
+  const [treatments, setTreatments] = useState<Treatment[]>([]);
+const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
+const [treatmentId, setTreatmentId] = useState("");
+const [roomCategoryId, setRoomCategoryId] = useState("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [selectedTests, setSelectedTests] = useState<string[]>([]);
   const [includeMedicines, setIncludeMedicines] = useState(true);
@@ -91,6 +111,8 @@ export default function HospitalComparison({
 
         setHospitals(hospitalData.hospitals);
         setDiagnostics(diagnosticData.diagnostics);
+        setTreatments(diagnosticData.treatments ?? []);
+setRoomCategories(diagnosticData.room_categories ?? []);
       } catch {
         setError("load");
       } finally {
@@ -157,6 +179,8 @@ export default function HospitalComparison({
         body: JSON.stringify({
           hospital_ids: selectedIds,
           diagnostic_ids: selectedTests,
+          treatment_id: treatmentId || null,
+room_category_id: roomCategoryId || null,
           include_medicines: includeMedicines,
           include_transport: includeTransport,
           include_follow_up: includeFollowUp,
@@ -337,6 +361,65 @@ export default function HospitalComparison({
                 </div>
               </div>
 
+<div className="grid gap-4 sm:grid-cols-2">
+  <label className="block">
+    <span className="mb-2 block text-sm font-medium text-[#143431]">
+      {t(
+        "Doctor-advised treatment (optional)",
+        "डॉक्टर द्वारा सुझाया गया उपचार (वैकल्पिक)"
+      )}
+    </span>
+
+    <select
+      value={treatmentId}
+      onChange={(event) => {
+        setTreatmentId(event.target.value);
+        setComparisons([]);
+      }}
+      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[#143431]"
+    >
+      <option value="">
+        {t("No treatment selected", "कोई उपचार नहीं चुना")}
+      </option>
+
+      {treatments.map((treatment) => (
+        <option key={treatment.id} value={treatment.id}>
+          {isHindi ? treatment.name_hi : treatment.name} —{" "}
+          {money(treatment.min_cost)}–{money(treatment.max_cost)}
+        </option>
+      ))}
+    </select>
+  </label>
+
+  <label className="block">
+    <span className="mb-2 block text-sm font-medium text-[#143431]">
+      {t(
+        "Room category (per day, optional)",
+        "कमरे की श्रेणी (प्रति दिन, वैकल्पिक)"
+      )}
+    </span>
+
+    <select
+      value={roomCategoryId}
+      onChange={(event) => {
+        setRoomCategoryId(event.target.value);
+        setComparisons([]);
+      }}
+      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[#143431]"
+    >
+      <option value="">
+        {t("No room selected", "कोई कमरा नहीं चुना")}
+      </option>
+
+      {roomCategories.map((room) => (
+        <option key={room.id} value={room.id}>
+          {isHindi ? room.name_hi : room.name} —{" "}
+          {money(room.min_cost)}–{money(room.max_cost)}
+        </option>
+      ))}
+    </select>
+  </label>
+</div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-3">
                   <h3 className="font-semibold text-[#143431]">

@@ -166,10 +166,8 @@ class HospitalComparisonRequest(BaseModel):
     include_transport: bool = True
     include_follow_up: bool = False
     treatment_id: str | None = None
-room_category_id: str | None = None
-budget: int | None = Field(default=None, ge=0)
-budget: int | None = Field(default=None, ge=0)
-
+    room_category_id: str | None = None
+    budget: int | None = Field(default=None, ge=0)
 
 @app.post("/compare")
 def compare_hospitals(request: HospitalComparisonRequest):
@@ -211,6 +209,7 @@ def compare_hospitals(request: HospitalComparisonRequest):
                 include_follow_up=request.include_follow_up,
                 treatment_id=request.treatment_id,
 room_category_id=request.room_category_id,
+
                 budget=request.budget
             )
 

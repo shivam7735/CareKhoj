@@ -100,7 +100,7 @@ def estimate_cost(
         )
 
     expenses = data["additional_expenses"]
-    
+
 
     # Optional medicine allowance
     if include_medicines:

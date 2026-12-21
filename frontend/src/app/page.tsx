@@ -722,6 +722,26 @@ const handleSearch = async () => {
 
       </article>
     ))}
+    {hospitalSearch.trim() !== "" &&
+  !hospitals.some((hospital) =>
+    hospital.name
+      .toLowerCase()
+      .includes(hospitalSearch.trim().toLowerCase())
+  ) && (
+    <div className="rounded-2xl border border-dashed border-[#b8d5cd] bg-white p-8 text-center">
+      <p className="font-semibold text-[#143431]">
+        {isHindi
+          ? "कोई अस्पताल नहीं मिला"
+          : "No hospitals found"}
+      </p>
+
+      <p className="mt-2 text-sm text-[#647772]">
+        {isHindi
+          ? "दूसरा नाम खोजें या फ़िल्टर बदलें।"
+          : "Try another name or change your filters."}
+      </p>
+    </div>
+  )}
 
   </div>
 </section>

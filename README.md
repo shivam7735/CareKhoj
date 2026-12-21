@@ -1,4 +1,11 @@
 # CareKhoj
+## Live Demo
+
+- **Live application:** https://care-khoj.vercel.app
+- **Backend API:** https://carekhoj-api.onrender.com
+- **API documentation:** https://carekhoj-api.onrender.com/docs
+
+> The Render free backend may take a short time to wake after inactivity.
 
 > Find Care, Compare Costs
 

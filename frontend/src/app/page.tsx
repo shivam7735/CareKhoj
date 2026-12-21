@@ -52,6 +52,7 @@ const [assistantLoading, setAssistantLoading] = useState(false);
 const [assistantError, setAssistantError] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
+  const [hospitalSearch, setHospitalSearch] = useState("");
   const [selectedHospital, setSelectedHospital] = useState<{
   id: number;
   name: string;
@@ -509,6 +510,19 @@ const handleSearch = async () => {
     </span>
   </div>
 <div className="mb-6">
+  <input
+  type="search"
+  value={hospitalSearch}
+  onChange={(event) => setHospitalSearch(event.target.value)}
+  placeholder={
+    isHindi
+      ? "अस्पताल का नाम खोजें..."
+      : "Search hospital by name..."
+  }
+  className="mb-3 w-full rounded-xl border border-[#d7e3df] bg-white px-4 py-2.5 text-sm text-[#143431] outline-none placeholder:text-[#8a9b96] focus:border-[#00856d]"
+/>
+
+
   <select
     aria-label={isHindi ? "विशेषता चुनें" : "Select speciality"}
     value={selectedSpeciality}
@@ -533,6 +547,7 @@ const handleSearch = async () => {
     <option value="General Medicine">
       {isHindi ? "सामान्य चिकित्सा" : "General Medicine"}
     </option>
+    
   </select>
 
 <label className="ml-5 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#153b35]">
@@ -601,9 +616,16 @@ const handleSearch = async () => {
       "bg-[#fff0db] text-[#bb7920]",
     ][index % 3],
   }))
-  .filter((hospital) =>
-  !showSavedOnly || savedHospitalIds.includes(hospital.id)
-)
+  .filter((hospital) => {
+  const search = hospitalSearch.trim().toLowerCase();
+
+  return (
+    (!showSavedOnly ||
+      savedHospitalIds.includes(hospital.id)) &&
+    (search === "" ||
+      hospital.name.toLowerCase().includes(search))
+  );
+})
 .map((hospital) => (
       
       <article

@@ -53,6 +53,7 @@ const [assistantError, setAssistantError] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
   const [hospitalSearch, setHospitalSearch] = useState("");
+  const [sortBy, setSortBy] = useState("nearest");
   const [selectedHospital, setSelectedHospital] = useState<{
   id: number;
   name: string;
@@ -551,6 +552,24 @@ const handleSearch = async () => {
     </option>
     
   </select>
+  <select
+  aria-label={isHindi ? "अस्पताल क्रम" : "Hospital sort order"}
+  value={sortBy}
+  onChange={(event) => setSortBy(event.target.value)}
+  className="ml-3 cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-4 py-3 text-sm text-[#143431]"
+>
+  <option value="nearest">
+    {isHindi ? "सबसे नज़दीक" : "Nearest first"}
+  </option>
+
+  <option value="lowest_fee">
+    {isHindi ? "सबसे कम शुल्क" : "Lowest fee"}
+  </option>
+
+  <option value="highest_rated">
+    {isHindi ? "सबसे अधिक रेटिंग" : "Highest rated"}
+  </option>
+</select>
 
 <label className="ml-5 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#153b35]">
   <input
@@ -603,7 +622,18 @@ const handleSearch = async () => {
   </p>
 )}
 
-{hospitals
+{[...hospitals]
+  .sort((a, b) => {
+    if (sortBy === "nearest") {
+      return a.distance_km - b.distance_km;
+    }
+
+    if (sortBy === "lowest_fee") {
+      return a.min_fee - b.min_fee;
+    }
+
+    return b.rating - a.rating;
+  })
   .map((item, index) => ({
     id: item.id,
     name: isHindi ? item.name_hi : item.name,

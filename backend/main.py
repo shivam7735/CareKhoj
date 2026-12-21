@@ -138,3 +138,83 @@ def create_estimate(request: CostEstimateRequest):
             status_code=400,
             detail=str(error)
         )
+
+class HospitalComparisonRequest(BaseModel):
+    hospital_ids: list[int] = Field(
+        min_length=2,
+        max_length=3
+    )
+    diagnostic_ids: list[str] = Field(default_factory=list)
+    include_medicines: bool = True
+    include_transport: bool = True
+    include_follow_up: bool = False
+    budget: int | None = Field(default=None, ge=0)
+
+
+@app.post("/compare")
+def compare_hospitals(request: HospitalComparisonRequest):
+
+    if len(set(request.hospital_ids)) != len(request.hospital_ids):
+        raise HTTPException(
+            status_code=400,
+            detail="Select different hospitals for comparison"
+        )
+
+    file_path = Path(__file__).parent / "hospitals.json"
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        hospitals = json.load(file)
+
+    hospital_lookup = {
+        hospital["id"]: hospital
+        for hospital in hospitals
+    }
+
+    comparisons = []
+
+    for hospital_id in request.hospital_ids:
+
+        hospital = hospital_lookup.get(hospital_id)
+
+        if hospital is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Hospital not found: {hospital_id}"
+            )
+
+        try:
+            result = estimate_cost(
+                hospital=hospital,
+                diagnostic_ids=request.diagnostic_ids,
+                include_medicines=request.include_medicines,
+                include_transport=request.include_transport,
+                include_follow_up=request.include_follow_up,
+                budget=request.budget
+            )
+
+        except ValueError as error:
+            raise HTTPException(
+                status_code=400,
+                detail=str(error)
+            )
+
+        comparisons.append({
+            "hospital": hospital,
+            "estimate": result
+        })
+
+    comparisons.sort(
+        key=lambda item: item["estimate"]["estimated_average"]
+    )
+
+    return {
+        "success": True,
+        "total": len(comparisons),
+        "comparisons": comparisons,
+        "source": "Synthetic demonstration data",
+        "disclaimer": (
+            "Cost comparisons are indicative only. "
+            "Actual medical expenses may vary. "
+            "Lower estimated cost does not indicate better medical care."
+        )
+    }

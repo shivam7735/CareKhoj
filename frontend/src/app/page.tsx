@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import CostEstimator from "../components/CostEstimator";
+import HospitalComparison from "../components/HospitalComparison";
 import { useState, useEffect } from "react";
 import {
   Sparkles,
@@ -41,6 +42,7 @@ type HospitalRecord = {
 export default function Home() {
   const [isHindi, setIsHindi] = useState(false);
   const [showEstimator, setShowEstimator] = useState(false);
+  const [showComparison, setShowComparison] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
@@ -191,7 +193,12 @@ const handleSearch = () => {
   {isHindi ? "खर्च का अनुमान" : "Estimate"}
 </span>
 
-    <span>{isHindi ? "तुलना करें" : "Compare"}</span>
+    <span
+  onClick={() => setShowComparison(true)}
+  className="cursor-pointer"
+>
+  {isHindi ? "तुलना करें" : "Compare"}
+</span>
 
     <span>{isHindi ? "मेरी योजना" : "My Plan"}</span>
   </nav>
@@ -352,6 +359,7 @@ const handleSearch = () => {
     {
       icon: Scale,
       title: isHindi ? "तुलना करें" : "Compare",
+      action: () => setShowComparison(true),
       description: isHindi
         ? "अस्पतालों की तुलना करें"
         : "Compare care options",
@@ -608,6 +616,13 @@ const handleSearch = () => {
   <CostEstimator
     isHindi={isHindi}
     onClose={() => setShowEstimator(false)}
+  />
+)}
+
+{showComparison && (
+  <HospitalComparison
+    isHindi={isHindi}
+    onClose={() => setShowComparison(false)}
   />
 )}
 

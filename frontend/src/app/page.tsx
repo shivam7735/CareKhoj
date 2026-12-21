@@ -63,6 +63,8 @@ const [assistantError, setAssistantError] = useState("");
   isOpen: boolean;
   color: string;
 } | null>(null);
+const [estimatorHospitalId, setEstimatorHospitalId] =
+  useState<number | undefined>(undefined);
 const [savedHospitalIds, setSavedHospitalIds] = useState<number[]>([]);
 const [savedHospitalsLoaded, setSavedHospitalsLoaded] = useState(false);
 useEffect(() => {
@@ -711,7 +713,15 @@ const handleSearch = async () => {
 
             <button
   type="button"
-  onClick={() => setSelectedHospital(hospital)}
+  onClick={() => {
+  setSelectedHospital(hospital);
+
+  window.setTimeout(() => {
+    document
+      .getElementById("hospital-details")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 0);
+}}
   className="flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-[#00856f] transition duration-150 hover:bg-[#e0f4ed] active:scale-95 active:bg-[#bfe8db] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00856f]"
 >
   {isHindi ? "विवरण देखें" : "View details"}
@@ -747,9 +757,13 @@ const handleSearch = async () => {
 </section>
 {showEstimator && (
   <CostEstimator
-    isHindi={isHindi}
-    onClose={() => setShowEstimator(false)}
-  />
+  isHindi={isHindi}
+  initialHospitalId={estimatorHospitalId}
+  onClose={() => {
+    setShowEstimator(false);
+    setEstimatorHospitalId(undefined);
+  }}
+/>
 )}
 
 {showComparison && (
@@ -767,7 +781,9 @@ const handleSearch = async () => {
 )}
 
 {selectedHospital && (
-  <div className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#d7e3df] bg-white p-6 shadow-sm">
+  <div
+  id="hospital-details"
+  className="mx-auto mt-6 w-full max-w-[1180px] rounded-2xl border border-[#d7e3df] bg-white p-6 shadow-sm">
   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
     <div>
       <p className="text-sm font-semibold uppercase tracking-wide text-[#00856c]">
@@ -845,9 +861,10 @@ const handleSearch = async () => {
   <button
     type="button"
     onClick={() => {
-      setSelectedHospital(null);
-      setShowEstimator(true);
-    }}
+  setEstimatorHospitalId(selectedHospital.id);
+  setSelectedHospital(null);
+  setShowEstimator(true);
+}}
     className="mt-6 cursor-pointer rounded-xl bg-[#00856c] px-5 py-3 font-semibold text-white hover:bg-[#006f5b]"
   >
     {isHindi ? "लागत का अनुमान लें" : "Estimate cost for this hospital"}

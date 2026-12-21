@@ -39,6 +39,7 @@ type Estimate = {
 type Props = {
   isHindi: boolean;
   onClose: () => void;
+  initialHospitalId?: number;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -46,6 +47,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function CostEstimator({
   isHindi,
   onClose,
+  initialHospitalId,
 }: Props) {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
@@ -93,8 +95,14 @@ export default function CostEstimator({
         setDiagnostics(diagnosticData.diagnostics);
 
         if (hospitalData.hospitals.length > 0) {
-          setHospitalId(String(hospitalData.hospitals[0].id));
-        }
+  const preferredHospital = hospitalData.hospitals.find(
+    (hospital: Hospital) => hospital.id === initialHospitalId
+  );
+
+  setHospitalId(
+    String(preferredHospital?.id ?? hospitalData.hospitals[0].id)
+  );
+}
       } catch {
         setError("load");
       } finally {
@@ -103,7 +111,7 @@ export default function CostEstimator({
     };
 
     loadData();
-  }, []);
+  }, [initialHospitalId]);
 
   const toggleTest = (id: string) => {
     setEstimate(null);
@@ -154,6 +162,11 @@ export default function CostEstimator({
       }
 
       setEstimate(data.estimate);
+      window.setTimeout(() => {
+  document
+    .getElementById("estimate-result")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+}, 100);
     } catch {
       setError("estimate");
     } finally {
@@ -392,7 +405,9 @@ export default function CostEstimator({
 
         {/* Results */}
         {estimate && (
-          <div className="mt-6 rounded-2xl border border-[#d5e9e0] bg-[#f4faf7] p-5">
+          <div
+  id="estimate-result"
+  className="mt-6 rounded-2xl border border-[#d5e9e0] bg-[#f4faf7] p-5">
             <h3 className="font-semibold text-[#143431]">
               {isHindi
                 ? estimate.hospital_name_hi

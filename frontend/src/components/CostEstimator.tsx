@@ -19,6 +19,22 @@ type Diagnostic = {
   max_cost: number;
 };
 
+type Treatment = {
+  id: string;
+  name: string;
+  name_hi: string;
+  min_cost: number;
+  max_cost: number;
+};
+
+type RoomCategory = {
+  id: string;
+  name: string;
+  name_hi: string;
+  min_cost: number;
+  max_cost: number;
+};
+
 type Estimate = {
   hospital_name: string;
   hospital_name_hi: string;
@@ -51,6 +67,10 @@ export default function CostEstimator({
 }: Props) {
   const [hospitals, setHospitals] = useState<Hospital[]>([]);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([]);
+  const [treatments, setTreatments] = useState<Treatment[]>([]);
+const [roomCategories, setRoomCategories] = useState<RoomCategory[]>([]);
+const [treatmentId, setTreatmentId] = useState("");
+const [roomCategoryId, setRoomCategoryId] = useState("");
   const [hospitalId, setHospitalId] = useState("");
   const [selectedTests, setSelectedTests] = useState<string[]>([]);
   const [includeMedicines, setIncludeMedicines] = useState(true);
@@ -93,6 +113,8 @@ export default function CostEstimator({
 
         setHospitals(hospitalData.hospitals);
         setDiagnostics(diagnosticData.diagnostics);
+        setTreatments(diagnosticData.treatments ?? []);
+setRoomCategories(diagnosticData.room_categories ?? []);
 
         if (hospitalData.hospitals.length > 0) {
   const preferredHospital = hospitalData.hospitals.find(
@@ -148,6 +170,8 @@ export default function CostEstimator({
         body: JSON.stringify({
           hospital_id: Number(hospitalId),
           diagnostic_ids: selectedTests,
+          treatment_id: treatmentId || null,
+room_category_id: roomCategoryId || null,
           include_medicines: includeMedicines,
           include_transport: includeTransport,
           include_follow_up: includeFollowUp,
@@ -301,6 +325,60 @@ export default function CostEstimator({
                   ))}
                 </div>
               </div>
+{/* Treatment and room selection */}
+<div className="grid gap-4 sm:grid-cols-2">
+  <label className="block">
+    <span className="mb-2 block text-sm font-medium text-[#143431]">
+      {t(
+        "Doctor-advised treatment (optional)",
+        "डॉक्टर द्वारा सुझाया गया उपचार (वैकल्पिक)"
+      )}
+    </span>
+
+    <select
+      value={treatmentId}
+      onChange={(event) => setTreatmentId(event.target.value)}
+      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[#143431]"
+    >
+      <option value="">
+        {t("No treatment selected", "कोई उपचार नहीं चुना")}
+      </option>
+
+      {treatments.map((treatment) => (
+        <option key={treatment.id} value={treatment.id}>
+          {isHindi ? treatment.name_hi : treatment.name} —{" "}
+          {money(treatment.min_cost)}–{money(treatment.max_cost)}
+        </option>
+      ))}
+    </select>
+  </label>
+
+  <label className="block">
+    <span className="mb-2 block text-sm font-medium text-[#143431]">
+      {t(
+        "Room category (per day, optional)",
+        "कमरे की श्रेणी (प्रति दिन, वैकल्पिक)"
+      )}
+    </span>
+
+    <select
+      value={roomCategoryId}
+      onChange={(event) => setRoomCategoryId(event.target.value)}
+      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[#143431]"
+    >
+      <option value="">
+        {t("No room selected", "कोई कमरा नहीं चुना")}
+      </option>
+
+      {roomCategories.map((room) => (
+        <option key={room.id} value={room.id}>
+          {isHindi ? room.name_hi : room.name} —{" "}
+          {money(room.min_cost)}–{money(room.max_cost)}
+        </option>
+      ))}
+    </select>
+  </label>
+</div>
 
               {/* Additional expenses */}
               <div>

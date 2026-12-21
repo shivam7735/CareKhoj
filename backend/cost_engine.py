@@ -18,6 +18,8 @@ def estimate_cost(
     include_medicines=True,
     include_transport=True,
     include_follow_up=False,
+    treatment_id=None,
+    room_category_id=None,
     budget=None
 ):
     data = load_cost_data()
@@ -57,8 +59,48 @@ def estimate_cost(
             test["min_cost"],
             test["max_cost"]
         )
+            # Optional doctor-advised treatment
+    if treatment_id:
+        treatments = {
+            treatment["id"]: treatment
+            for treatment in data["treatments"]
+        }
+
+        if treatment_id not in treatments:
+            raise ValueError(f"Unknown treatment: {treatment_id}")
+
+        treatment = treatments[treatment_id]
+
+        add_item(
+            treatment["name"],
+            treatment["name_hi"],
+            treatment["min_cost"],
+            treatment["max_cost"]
+        )
+
+    # Optional room category, priced per day
+    if room_category_id:
+        room_categories = {
+            room["id"]: room
+            for room in data["room_categories"]
+        }
+
+        if room_category_id not in room_categories:
+            raise ValueError(
+                f"Unknown room category: {room_category_id}"
+            )
+
+        room = room_categories[room_category_id]
+
+        add_item(
+            room["name"],
+            room["name_hi"],
+            room["min_cost"],
+            room["max_cost"]
+        )
 
     expenses = data["additional_expenses"]
+    
 
     # Optional medicine allowance
     if include_medicines:

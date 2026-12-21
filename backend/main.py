@@ -80,6 +80,8 @@ class CostEstimateRequest(BaseModel):
     include_medicines: bool = True
     include_transport: bool = True
     include_follow_up: bool = False
+    treatment_id: str | None = None
+    room_category_id: str | None = None
     budget: int | None = Field(default=None, ge=0)
 
 class AssistantRequest(BaseModel):
@@ -100,6 +102,10 @@ def get_diagnostics():
     return {
         "success": True,
         "diagnostics": data["diagnostics"],
+        "treatments": data["treatments"],
+"room_categories": data["room_categories"],
+        "treatments": data["treatments"],
+"room_categories": data["room_categories"],
         "source": data["source"],
         "disclaimer": data["disclaimer"]
     }
@@ -133,8 +139,10 @@ def create_estimate(request: CostEstimateRequest):
             diagnostic_ids=request.diagnostic_ids,
             include_medicines=request.include_medicines,
             include_transport=request.include_transport,
-            include_follow_up=request.include_follow_up,
-            budget=request.budget
+           include_follow_up=request.include_follow_up,
+treatment_id=request.treatment_id,
+room_category_id=request.room_category_id,
+budget=request.budget
         )
 
         return {
@@ -157,7 +165,10 @@ class HospitalComparisonRequest(BaseModel):
     include_medicines: bool = True
     include_transport: bool = True
     include_follow_up: bool = False
-    budget: int | None = Field(default=None, ge=0)
+    treatment_id: str | None = None
+room_category_id: str | None = None
+budget: int | None = Field(default=None, ge=0)
+budget: int | None = Field(default=None, ge=0)
 
 
 @app.post("/compare")
@@ -198,6 +209,8 @@ def compare_hospitals(request: HospitalComparisonRequest):
                 include_medicines=request.include_medicines,
                 include_transport=request.include_transport,
                 include_follow_up=request.include_follow_up,
+                treatment_id=request.treatment_id,
+room_category_id=request.room_category_id,
                 budget=request.budget
             )
 

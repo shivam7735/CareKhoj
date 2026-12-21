@@ -52,6 +52,45 @@
       "min_cost": 2000,
       "max_cost": 6000
     }
+   ],
+  "treatments": [
+    {
+      "id": "physiotherapy_session",
+      "name": "Physiotherapy Session",
+      "name_hi": "फिजियोथेरेपी सत्र",
+      "min_cost": 500,
+      "max_cost": 1200
+    },
+    {
+      "id": "dental_procedure",
+      "name": "Basic Dental Procedure",
+      "name_hi": "मूल दंत प्रक्रिया",
+      "min_cost": 1000,
+      "max_cost": 3500
+    },
+    {
+      "id": "outpatient_procedure",
+      "name": "Minor Outpatient Procedure",
+      "name_hi": "छोटी बाह्य रोगी प्रक्रिया",
+      "min_cost": 1500,
+      "max_cost": 5000
+    }
+  ],
+  "room_categories": [
+    {
+      "id": "general_ward",
+      "name": "General Ward (per day)",
+      "name_hi": "जनरल वार्ड (प्रति दिन)",
+      "min_cost": 800,
+      "max_cost": 1800
+    },
+    {
+      "id": "private_room",
+      "name": "Private Room (per day)",
+      "name_hi": "निजी कमरा (प्रति दिन)",
+      "min_cost": 2500,
+      "max_cost": 6000
+    }
   ],
   "additional_expenses": {
     "medicines": {

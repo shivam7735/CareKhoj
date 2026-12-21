@@ -1,108 +1,117 @@
 # CareKhoj
-## Live Demo
 
-- **Live application:** https://care-khoj.vercel.app
-- **Backend API:** https://carekhoj-api.onrender.com
-- **API documentation:** https://carekhoj-api.onrender.com/docs
+**Bilingual healthcare discovery and cost-planning prototype for Jaipur.**
 
-> The Render free backend may take a short time to wake after inactivity.
-## Live Demo
+CareKhoj helps people discover nearby care options, compare estimated costs, and build a simple healthcare budget plan. It is designed to make early healthcare decisions easier to understand in both English and Hindi.
 
-- **Live application:** https://care-khoj.vercel.app
-- **Backend API:** https://carekhoj-api.onrender.com
-- **API documentation:** https://carekhoj-api.onrender.com/docs
+## Live demo
 
-> The Render free backend may take a short time to wake after inactivity.
+- Frontend: https://care-khoj.vercel.app
+- API: https://carekhoj-api.onrender.com
+- API health check: https://carekhoj-api.onrender.com/health
 
-> Find Care, Compare Costs
+## Key features
 
-CareKhoj is an AI-powered healthcare navigation and medical cost-planning platform designed for people in India, with a focus on improving access to understandable healthcare information in Tier 2 and Tier 3 cities.
+- English and Hindi interface
+- Hospital discovery with search, speciality, availability, saved-only, and sorting filters
+- Hospital cards with consultation-fee range, rating, distance, availability, and details
+- Smooth navigation to hospital details, estimates, and comparison results
+- Healthcare cost estimator with:
+  - Consultation fee
+  - Diagnostic tests
+  - Doctor-advised treatment options
+  - Room category cost per day
+  - Medicines, transport, and follow-up options
+  - Budget guidance: within budget, possibly within budget, or above budget
+- Compare 2–3 hospitals for the same care scenario
+- Recommended lower-estimate option with distance and availability context
+- My Care Plan for local budget tracking and planned expenses
+- Transparent cost breakdowns and synthetic-data disclaimer
 
-It helps users discover hospitals, estimate indicative outpatient costs, compare care options, receive safe healthcare navigation guidance, and plan a healthcare budget.
+## Important data notice
 
-## Features
+CareKhoj is a working prototype that uses **synthetic demonstration data** for hospitals and medical-cost estimates.
 
-### AI Healthcare Navigation Assistant
+All figures are indicative only. They are not hospital quotations or medical advice. Actual treatment costs may vary.
 
-- Supports English, Hindi, and Hinglish conversations
-- Suggests an appropriate medical specialty for general symptom-based questions
-- Gives clear healthcare navigation guidance
-- Does not provide diagnoses, prescriptions, or treatment plans
-- Detects selected emergency phrases and advises immediate emergency help through India’s 112 service
+## Tech stack
 
-### Hospital Discovery
+### Frontend
 
-- Browse sample hospitals in Jaipur
-- Filter by specialty
-- Filter facilities that are currently open
-- View hospital ratings, distance, consultation fees, and specialties
-- Save favourite hospitals in the browser
+- Next.js
+- TypeScript
+- Tailwind CSS
+- Lucide React icons
 
-### Medical Cost Estimator
+### Backend
 
-- Select a hospital and doctor-advised diagnostic tests
-- Includes optional medicine allowance, transportation, and follow-up expenses
-- Shows a detailed minimum, maximum, and average cost estimate
-- Checks whether the estimate is within a selected budget
-- Provides English and Hindi support
+- Python
+- FastAPI
+- Uvicorn
+- Pydantic
 
-### Hospital Comparison
+## Run locally
 
-- Compare two or three hospitals
-- Compare consultation fees, distance, ratings, estimated total expenses, and budget compatibility
-- Highlights the lowest estimated cost
-- Supports English and Hindi
+### 1. Start the backend
 
-### My Care Plan
+```bash
+cd CareKhoj
+source .venv/bin/activate
+uvicorn backend.main:app --reload --port 8002
+```
 
-- Set a healthcare budget
-- Add planned healthcare expenses
-- Track total planned spending and remaining budget
-- Saves plan data in browser local storage
-
-## Responsible AI and Safety
-
-CareKhoj is designed for healthcare navigation only.
-
-- It does not diagnose medical conditions.
-- It does not prescribe medicines or treatment.
-- It does not replace qualified healthcare professionals.
-- Users with urgent symptoms should seek immediate in-person medical help.
-- Cost estimates are indicative and based on synthetic demonstration data.
-- Lower estimated cost does not indicate better medical care.
-
-## Technology Stack
-
-| Area | Technology |
-|---|---|
-| Frontend | Next.js, TypeScript, Tailwind CSS |
-| Backend | FastAPI, Python |
-| AI Assistant | Groq API with OpenAI GPT-OSS 20B |
-| Cost Engine | Rule-based Python affordability engine |
-| Data | JSON synthetic demonstration datasets |
-| Icons | Lucide React |
-| Persistence | Browser local storage |
-| Version Control | Git and GitHub |
-
-## Project Structure
+The backend will run at:
 
 ```text
-CareKhoj/
-├── backend/
-│   ├── ai_engine.py
-│   ├── cost_engine.py
-│   ├── hospitals.json
-│   ├── main.py
-│   └── requirements.txt
-├── datasets/
-│   └── medical_costs.json
-├── frontend/
-│   └── src/
-│       ├── app/
-│       │   └── page.tsx
-│       └── components/
-│           ├── CostEstimator.tsx
-│           ├── HospitalComparison.tsx
-│           └── MyPlan.tsx
-├── .env.example
-└── README.md
+http://127.0.0.1:8002
+```
+
+### 2. Start the frontend
+
+In a second terminal:
+
+```bash
+cd CareKhoj/frontend
+```
+
+Create or update `.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8002
+```
+
+Then run:
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local URL shown by Next.js, usually:
+
+```text
+http://localhost:3000
+```
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Check backend status |
+| GET | `/hospitals` | List and filter hospitals |
+| GET | `/diagnostics` | Get diagnostics, treatments, room categories, and cost data |
+| POST | `/estimate` | Create a healthcare cost estimate |
+| POST | `/compare` | Compare estimated costs across 2–3 hospitals |
+
+## Demo flow
+
+1. Search or filter hospitals in Jaipur.
+2. Open hospital details and save a hospital.
+3. Create a cost estimate using diagnostics, treatment, room category, and budget.
+4. Switch between English and Hindi to show bilingual support.
+5. Compare two hospitals for the same care requirements.
+6. Add a planned expense in My Care Plan.
+
+## Project goal
+
+CareKhoj demonstrates how a simple, transparent digital tool can help people understand healthcare choices and estimated expenses before visiting a hospital.

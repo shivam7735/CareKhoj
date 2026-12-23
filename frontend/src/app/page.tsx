@@ -49,6 +49,7 @@ export default function Home() {
   const [assistantReply, setAssistantReply] = useState("");
 const [assistantEmergency, setAssistantEmergency] = useState(false);
 const [assistantLoading, setAssistantLoading] = useState(false);
+const [isListening, setIsListening] = useState(false);
 const [assistantError, setAssistantError] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
@@ -167,9 +168,74 @@ useEffect(() => {
 const suggestions = isHindi
   ? ["घुटने में दर्द है", "CBC टेस्ट की कीमत", "दंत चिकित्सक खोजें"]
   : ["My knee hurts", "Cost of a CBC test", "Find a dentist"];
+const handleMicClick = () => {
+  type SpeechResult = {
+    results: ArrayLike<ArrayLike<{ transcript: string }>>;
+  };
 
-const handleSearch = async () => {
-  const message = query.trim();
+  type SpeechRecognizer = {
+    lang: string;
+    continuous: boolean;
+    interimResults: boolean;
+    start: () => void;
+    stop: () => void;
+    onresult: ((event: SpeechResult) => void) | null;
+    onerror: ((event: { error: string }) => void) | null;
+    onend: (() => void) | null;
+  };
+
+  const browser = window as typeof window & {
+    SpeechRecognition?: new () => SpeechRecognizer;
+    webkitSpeechRecognition?: new () => SpeechRecognizer;
+  };
+
+  const Recognition =
+    browser.SpeechRecognition || browser.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    setAssistantError("Speech recognition is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = isHindi ? "hi-IN" : "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = (event) => {
+  const transcript = event.results[0][0].transcript;
+
+  setQuery(transcript);
+  setIsListening(false);
+  recognition.stop();
+};
+  recognition.onerror = (event) => {
+  setIsListening(false);
+
+  if (event.error === "aborted") {
+    return;
+  }
+
+  if (event.error === "no-speech") {
+    setAssistantError("No speech detected. Please try again.");
+  } else if (event.error === "not-allowed") {
+    setAssistantError("Microphone access denied. Please allow microphone permissions.");
+  } else {
+    setAssistantError(`Microphone error: ${event.error}`);
+  }
+};
+
+  recognition.onend = () => {
+    setIsListening(false);
+  };
+
+  setAssistantError("");
+  setIsListening(true);
+  recognition.start();
+};
+const handleSearch = async (suggestedMessage?: string) => {
+  const message = (suggestedMessage ?? query).trim();
 
   if (!message || assistantLoading) return;
 
@@ -326,14 +392,28 @@ const handleSearch = async () => {
   }}
   className="mt-6 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-lg shadow-emerald-900/10"
 >
-  <button
-    type="button"
-    aria-label="Microphone"
-    disabled
-    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e8f6f1] text-[#006d5c]"
-  >
-    <Mic size={22} />
-  </button>
+  
+<button
+  type="button"
+  onClick={handleMicClick}
+  aria-label={isListening ? "Listening" : "Microphone"}
+  title={isListening ? "Listening..." : "Click to speak"}
+  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+    isListening
+      ? "bg-red-100 text-red-600 ring-2 ring-red-400 animate-pulse"
+      : "bg-[#e9f8f2] text-[#006d5c] hover:bg-[#d4f3e8]"
+  }`}
+>
+  {isListening ? (
+  <span className="relative flex h-6 w-6 items-center justify-center">
+    <span className="absolute h-6 w-6 animate-ping rounded-full bg-red-400 opacity-60" />
+    <Mic size={22} className="relative text-red-600" />
+  </span>
+) : (
+  <Mic size={22} />
+)}
+</button>
+
 
   <input
     type="text"
@@ -363,7 +443,10 @@ const handleSearch = async () => {
   {suggestions.map((suggestion) => (
     <button
       key={suggestion}
-      onClick={() => setQuery(suggestion)}
+      onClick={() => {
+  setQuery(suggestion);
+  void handleSearch(suggestion);
+}}
       className="cursor-pointer rounded-full border border-[#91c5b9] bg-white/30 px-4 py-2 text-sm text-[#1e544b] transition hover:bg-white/70"
     >
       {suggestion}

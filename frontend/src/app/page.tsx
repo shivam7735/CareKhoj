@@ -294,24 +294,7 @@ const handleSearch = async () => {
             <span className="text-xs font-semibold tracking-widest">
               AI CARE ASSISTANT
             </span>
-            <span
-  role="status"
-  className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-    backendStatus === "connected"
-      ? "bg-green-100 text-green-700"
-      : backendStatus === "checking"
-      ? "bg-yellow-100 text-yellow-700"
-      : "bg-red-100 text-red-700"
-  }`}
->
-  <span className="h-2 w-2 rounded-full bg-current" />
-
-  {backendStatus === "connected"
-    ? "API Connected"
-    : backendStatus === "checking"
-    ? "Checking..."
-    : "API Disconnected"}
-</span>
+            
 
             <button
               onClick={() => setIsHindi(!isHindi)}

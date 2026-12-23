@@ -229,8 +229,12 @@ const handleSearch = async () => {
       {isHindi ? "होम" : "Home"}
     </span>
 
-    <span>{isHindi ? "इलाज खोजें" : "Find Care"}</span>
-
+    <span
+  onClick={() => document.getElementById("care-in-jaipur")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+  className="cursor-pointer"
+>
+  {isHindi ? "इलाज खोजें" : "Find Care"}
+</span>
     <span
   onClick={() => setShowEstimator(true)}
   className="cursor-pointer"
@@ -419,6 +423,7 @@ const handleSearch = async () => {
     {
       icon: Stethoscope,
       title: isHindi ? "इलाज खोजें" : "Find Care",
+      action: () => document.getElementById("care-in-jaipur")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       description: isHindi
         ? "नज़दीकी डॉक्टर और अस्पताल"
         : "Doctors & hospitals nearby",
@@ -481,7 +486,7 @@ const handleSearch = async () => {
   ))}
 </section>
 {/* Nearby Hospitals */}
-<section className="mx-auto mt-10 max-w-[1180px]">
+<section id="care-in-jaipur" className="mx-auto mt-10 max-w-[1180px]">
 
   <div className="mb-6 flex items-center justify-between">
     <h2

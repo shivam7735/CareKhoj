@@ -251,6 +251,9 @@ def ask_assistant(request: AssistantRequest):
         }
 
     except RuntimeError as error:
+        import logging
+        logging.exception("CareKhoj AI assistant failed")
+
         raise HTTPException(
             status_code=503,
             detail=str(error)

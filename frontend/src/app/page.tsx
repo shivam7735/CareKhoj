@@ -47,6 +47,7 @@ export default function Home() {
   const [showMyPlan, setShowMyPlan] = useState(false);
   const [query, setQuery] = useState("");
   const [assistantReply, setAssistantReply] = useState("");
+  const [assistantSuggestions, setAssistantSuggestions] = useState<string[]>([]);
 const [assistantEmergency, setAssistantEmergency] = useState(false);
 const [assistantLoading, setAssistantLoading] = useState(false);
 const [isListening, setIsListening] = useState(false);
@@ -243,6 +244,7 @@ const handleSearch = async (suggestedMessage?: string) => {
   setAssistantError("");
   setAssistantReply("");
   setAssistantEmergency(false);
+  setAssistantSuggestions([]);
 
   try {
     const response = await fetch(
@@ -263,7 +265,16 @@ const handleSearch = async (suggestedMessage?: string) => {
     }
 
     setAssistantReply(data.reply);
-    setAssistantEmergency(Boolean(data.emergency));
+setAssistantEmergency(Boolean(data.emergency));
+
+setAssistantSuggestions(
+  Array.isArray(data.suggestions)
+    ? data.suggestions.filter(
+        (item: unknown): item is string =>
+          typeof item === "string" && item.trim().length > 0
+      )
+    : []
+);
   } catch {
     setAssistantError(
       isHindi
@@ -495,6 +506,30 @@ const handleSearch = async (suggestedMessage?: string) => {
           : "This is general information, not a medical diagnosis or treatment plan."}
       </p>
     )}
+    {!assistantEmergency && assistantSuggestions.length > 0 && (
+  <div className="mt-4 border-t border-[#91c5b9] pt-3">
+    <p className="mb-3 text-sm font-semibold text-[#143431]">
+      {isHindi ? "आप आगे यह भी पूछ सकते हैं:" : "You can also ask:"}
+    </p>
+
+    <div className="flex flex-wrap gap-2">
+      {assistantSuggestions.map((suggestion, index) => (
+        <button
+          key={`${index}-${suggestion}`}
+          type="button"
+          disabled={assistantLoading}
+          onClick={() => {
+            setQuery(suggestion);
+            void handleSearch(suggestion);
+          }}
+          className="rounded-full border border-[#91c5b9] bg-white px-4 py-2 text-left text-sm text-[#006d5c] transition hover:bg-[#def5eb] disabled:opacity-50"
+        >
+          {suggestion}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
   </div>
 )}
         </div>

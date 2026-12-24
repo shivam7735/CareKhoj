@@ -1,9 +1,9 @@
+from google import genai
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -98,7 +98,11 @@ def get_assistant_response(message: str) -> dict:
     if not api_key:
         raise RuntimeError("AI assistant configuration is missing.")
 
-    client = Groq(api_key=api_key)
+    client = Groq(
+    api_key=api_key,
+    timeout=10.0,
+    max_retries=0,
+)
 
     try:
         completion = client.chat.completions.create(
@@ -117,17 +121,103 @@ def get_assistant_response(message: str) -> dict:
             max_completion_tokens=280,
         )
 
-        reply = completion.choices[0].message.content
+        reply = (completion.choices[0].message.content or "").strip()
 
         if not reply:
-            raise RuntimeError("The AI assistant returned an empty response.")
+                return {
+                    "reply": (
+                        "I couldn't generate a response right now. "
+                        "Please try asking your question again."
+                    ),
+                    "emergency": False,
+                    "suggestions": []
+                }
+                
 
         return {
-            "reply": reply.strip(),
+            "reply": reply,
             "emergency": False,
+            "suggestions": generate_followup_suggestions(
+                message,
+                reply
+            ),
         }
 
     except Exception as error:
         raise RuntimeError(
             "The AI assistant is temporarily unavailable. Please try again."
         ) from error
+    
+    
+def generate_followup_suggestions(message: str, reply: str) -> list[str]:
+    api_key = os.getenv("GROQ_API_KEY")
+
+    if not api_key:
+        return []
+
+    try:
+        client = Groq(api_key=api_key)
+        client = Groq(api_key=api_key)
+
+        completion = client.chat.completions.create(
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Generate exactly 3 short, relevant follow-up questions "
+                        "for a healthcare assistant named CareKhoj. "
+                        "Base them on the user's question and the assistant's answer. "
+                        "Use the same language as the user's question: Hindi, "
+                        "English, or Hinglish. "
+                        "Include helpful next steps such as symptoms, doctor "
+                        "speciality, or cost when relevant. "
+                        "Never suggest unsafe treatment or assume a diagnosis. "
+                        "Return ONLY the 3 questions, one per line, "
+                        "without numbering or explanations."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"Question: {message}\nAnswer: {reply}",
+                },
+            ],
+            temperature=0.3,
+            max_completion_tokens=600,
+        )
+
+        content = completion.choices[0].message.content or ""
+
+        print("FOLLOW-UP RAW RESPONSE:", repr(content))
+        print("FOLLOW-UP FINISH REASON:", completion.choices[0].finish_reason)
+        suggestions = [
+            line.strip().lstrip("123.-) ")
+            for line in content.splitlines()
+            if line.strip()
+        ]
+
+        return suggestions[:3]
+
+    except Exception:
+        return []
+
+
+def get_gemini_response(message: str) -> str:
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        raise RuntimeError("Gemini API key is not configured.")
+
+    client = genai.Client(api_key=api_key)
+
+    response = client.models.generate_content(
+        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
+        contents=message,
+    )
+
+    reply = (response.text or "").strip()
+
+    if not reply:
+        raise RuntimeError("Gemini returned an empty response.")
+
+    return reply    

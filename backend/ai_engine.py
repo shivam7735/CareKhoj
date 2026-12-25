@@ -6,12 +6,14 @@ No medical question or raw AI response is written to application logs.
 """
 
 import logging
+import base64
 import os
 import re
 from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import Groq
+from pypdf import PdfReader
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -294,6 +296,58 @@ def _groq_reply(message: str) -> str:
         max_completion_tokens=500,
     )
     return (completion.choices[0].message.content or "").strip()
+
+
+REPORT_PROMPT = """You are CareKhoj's medical report explainer for India.
+Explain only what is visible in the uploaded lab report. Do not diagnose diseases,
+prescribe medicines, recommend doses, or invent missing values. If text is unclear,
+say so. Use plain English. Keep the answer under 180 words with exactly these labels:
+Summary:
+Notable values:
+Next step:
+Safety note:
+Mention that reference ranges vary by laboratory and that a clinician should review
+abnormal or concerning results. Do not repeat private identifiers from the report.
+"""
+
+
+def evaluate_report(content: bytes, media_type: str) -> dict:
+    """Send a report to Groq's vision model and return a concise safe explanation."""
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY missing")
+    client = Groq(api_key=api_key, timeout=20.0, max_retries=0)
+    if media_type == "application/pdf":
+        import io
+        text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(content)).pages).strip()
+        if not text:
+            raise RuntimeError("This PDF has no readable text; upload a clear report image.")
+        response = client.chat.completions.create(
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+            messages=[{"role": "system", "content": REPORT_PROMPT}, {"role": "user", "content": text[:18000]}],
+            temperature=0.1, max_completion_tokens=450,
+        )
+    else:
+        encoded = base64.b64encode(content).decode("ascii")
+        response = client.chat.completions.create(
+            model=os.getenv("GROQ_VISION_MODEL", "meta-llama/llama-4-scout-17b-16e-instruct"),
+            messages=[
+                {"role": "system", "content": REPORT_PROMPT},
+                {"role": "user", "content": [
+                    {"type": "text", "text": "Explain this report briefly and safely."},
+                    {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{encoded}"}},
+                ]},
+            ],
+            temperature=0.1, max_completion_tokens=450,
+        )
+    reply = (response.choices[0].message.content or "").strip()
+    if not reply or len(reply) > 1400:
+        raise RuntimeError("The report could not be safely evaluated")
+    return {
+        "reply": reply,
+        "disclaimer": "This is general information, not a diagnosis. Confirm results with a qualified clinician.",
+        "provider": "groq_vision",
+    }
 
 
 def _followup_pair(message: str) -> list[str]:

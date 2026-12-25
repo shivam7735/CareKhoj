@@ -19,3 +19,5 @@ uvloop==0.24.0
 watchfiles==1.3.0
 websockets==17.4
 groq>=1.7.0
+python-multipart>=0.0.20
+pypdf>=5.0.0

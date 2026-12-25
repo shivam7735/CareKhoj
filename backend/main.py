@@ -1,12 +1,13 @@
 import os
 import json
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from backend.cost_engine import estimate_cost
 from backend.ai_engine import get_assistant_response
+from backend.ai_engine import evaluate_report
 
 app = FastAPI(
     title="CareKhoj API",
@@ -47,7 +48,8 @@ def health_check():
 @app.get("/hospitals")
 def get_hospitals(
     speciality: str | None = None,
-    open_now: bool = False
+    open_now: bool = False,
+    government_only: bool = False
 ):
     file_path = Path(__file__).parent / "hospitals.json"
 
@@ -68,6 +70,8 @@ def get_hospitals(
             for hospital in hospitals
             if hospital["is_open"]
         ]
+    if government_only:
+        hospitals = [hospital for hospital in hospitals if hospital.get("is_government", False)]
 
     return {
         "success": True,
@@ -258,3 +262,26 @@ def ask_assistant(request: AssistantRequest):
             status_code=503,
             detail=str(error)
         )
+
+
+@app.post("/report-evaluator")
+async def report_evaluator(file: UploadFile = File(...)):
+    """Explain a lab report without diagnosing or prescribing."""
+    allowed = {
+        "application/pdf",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    }
+    if file.content_type not in allowed:
+        raise HTTPException(status_code=400, detail="Upload a PDF, JPG, PNG, or WEBP report.")
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Report must be smaller than 10 MB.")
+
+    try:
+        result = evaluate_report(content, file.content_type)
+        return {"success": True, **result}
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error))

@@ -4,6 +4,7 @@ import Image from "next/image";
 import CostEstimator from "../components/CostEstimator";
 import HospitalComparison from "../components/HospitalComparison";
 import MyPlan from "../components/MyPlan";
+import ReportEvaluator from "../components/ReportEvaluator";
 import { useState, useEffect } from "react";
 import {
   Sparkles,
@@ -30,6 +31,8 @@ type HospitalRecord = {
   name: string;
   name_hi: string;
   city: string;
+  is_government?: boolean;
+  accepts_ayushman?: boolean;
   type: string;
   type_hi: string;
   rating: number;
@@ -54,6 +57,7 @@ const [isListening, setIsListening] = useState(false);
 const [assistantError, setAssistantError] = useState("");
   const [selectedSpeciality, setSelectedSpeciality] = useState("");
   const [openNow, setOpenNow] = useState(false);
+  const [governmentOnly, setGovernmentOnly] = useState(false);
   const [hospitalSearch, setHospitalSearch] = useState("");
   const [sortBy, setSortBy] = useState("nearest");
   const [selectedHospital, setSelectedHospital] = useState<{
@@ -116,9 +120,12 @@ useEffect(() => {
   const fetchHospitals = async () => {
     setLoadingHospitals(true);
 setHospitalError(false);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/hospitals?speciality=${encodeURIComponent(selectedSpeciality)}&open_now=${openNow}`
+        `${process.env.NEXT_PUBLIC_API_URL}/hospitals?speciality=${encodeURIComponent(selectedSpeciality)}&open_now=${openNow}&government_only=${governmentOnly}`,
+        { signal: controller.signal }
       );
 
       if (!response.ok) {
@@ -135,12 +142,13 @@ setHospitalError(false);
     } catch {
       setHospitalError(true);
     } finally {
+      window.clearTimeout(timeout);
       setLoadingHospitals(false);
     }
   };
 
   fetchHospitals();
-}, [selectedSpeciality, openNow]);
+}, [selectedSpeciality, openNow, governmentOnly]);
 
 useEffect(() => {
   const checkBackend = async () => {
@@ -312,7 +320,7 @@ setAssistantSuggestions(
     </span>
 
     <span
-  onClick={() => document.getElementById("care-in-jaipur")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+  onClick={() => document.getElementById("care-in-bhopal")?.scrollIntoView({ behavior: "smooth", block: "start" })}
   className="cursor-pointer"
 >
   {isHindi ? "इलाज खोजें" : "Find Care"}
@@ -343,7 +351,7 @@ setAssistantSuggestions(
   <div className="flex items-center gap-5">
     <div className="flex items-center gap-1 text-sm font-medium text-[#143431]">
       <MapPin size={18} className="text-[#006d5c]" />
-      {isHindi ? "जयपुर" : "Jaipur"}
+      {isHindi ? "भोपाल" : "Bhopal"}
       <ChevronDown size={16} />
     </div>
 
@@ -353,6 +361,7 @@ setAssistantSuggestions(
   </div>
 
 </header>
+      <div className="mx-auto mb-8 max-w-[1180px]"><ReportEvaluator /></div>
 
       <section className="relative mx-auto max-w-[1180px] overflow-hidden rounded-3xl bg-[#d0f0e9]">
 
@@ -546,7 +555,7 @@ setAssistantSuggestions(
     {
       icon: Stethoscope,
       title: isHindi ? "इलाज खोजें" : "Find Care",
-      action: () => document.getElementById("care-in-jaipur")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      action: () => document.getElementById("care-in-bhopal")?.scrollIntoView({ behavior: "smooth", block: "start" }),
       description: isHindi
         ? "नज़दीकी डॉक्टर और अस्पताल"
         : "Doctors & hospitals nearby",
@@ -609,21 +618,21 @@ setAssistantSuggestions(
   ))}
 </section>
 {/* Nearby Hospitals */}
-<section id="care-in-jaipur" className="mx-auto mt-10 max-w-[1180px]">
+<section id="care-in-bhopal" className="mx-auto mt-10 max-w-[1180px]">
 
   <div className="mb-6 flex items-center justify-between">
     <h2
       className="text-3xl tracking-tight text-[#143431]"
       style={{ fontFamily: "Georgia, serif" }}
     >
-      {isHindi ? "जयपुर में स्वास्थ्य सेवाएँ" : "Care in Jaipur"}
+      {isHindi ? "भोपाल में स्वास्थ्य सेवाएँ" : "Care in Bhopal"}
     </h2>
 
     <span className="text-xs text-[#647772]">
       {isHindi ? "नमूना डेटा" : "Sample data"}
     </span>
   </div>
-<div className="mb-6">
+<div className="mb-6 rounded-2xl border border-[#e0ebe7] bg-[#fbfdfc] p-3">
   <input
   type="search"
   value={hospitalSearch}
@@ -633,15 +642,16 @@ setAssistantSuggestions(
       ? "अस्पताल का नाम खोजें..."
       : "Search hospital by name..."
   }
-  className="mb-3 w-full rounded-xl border border-[#d7e3df] bg-white px-4 py-2.5 text-sm text-[#143431] outline-none placeholder:text-[#8a9b96] focus:border-[#00856d]"
+  className="mb-3 w-full rounded-xl border border-[#d7e3df] bg-white px-4 py-3 text-sm text-[#143431] outline-none placeholder:text-[#8a9b96] transition focus:border-[#00856d] focus:ring-2 focus:ring-[#d9f1ea]"
 />
 
 
+  <div className="flex flex-wrap items-center gap-2">
   <select
     aria-label={isHindi ? "विशेषता चुनें" : "Select speciality"}
     value={selectedSpeciality}
     onChange={(e) => setSelectedSpeciality(e.target.value)}
-    className="cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-5 py-3 text-sm text-[#153b35] outline-none focus:ring-2 focus:ring-[#00856b]"
+    className="h-11 cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-4 text-sm text-[#153b35] outline-none focus:ring-2 focus:ring-[#00856b]"
   >
     <option value="">
       {isHindi ? "सभी विशेषताएँ" : "All Specialities"}
@@ -663,11 +673,15 @@ setAssistantSuggestions(
     </option>
     
   </select>
+  <label className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm transition ${governmentOnly ? "border-[#8ac9bc] bg-[#e8f7f2] text-[#007c69]" : "border-[#dce8e4] bg-white text-[#153b35]"}`}>
+    <input className="h-4 w-4 accent-[#00856b]" type="checkbox" checked={governmentOnly} onChange={(e) => setGovernmentOnly(e.target.checked)} />
+    {isHindi ? "सरकारी अस्पताल / आयुष्मान" : "Government & Ayushman"}
+  </label>
   <select
   aria-label={isHindi ? "अस्पताल क्रम" : "Hospital sort order"}
   value={sortBy}
   onChange={(event) => setSortBy(event.target.value)}
-  className="ml-3 cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-4 py-3 text-sm text-[#143431]"
+  className="h-11 cursor-pointer rounded-xl border border-[#dce8e4] bg-white px-4 text-sm text-[#143431]"
 >
   <option value="nearest">
     {isHindi ? "सबसे नज़दीक" : "Nearest first"}
@@ -682,7 +696,7 @@ setAssistantSuggestions(
   </option>
 </select>
 
-<label className="ml-5 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[#153b35]">
+<label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#dce8e4] bg-white px-4 text-sm font-medium text-[#153b35]">
   <input
     type="checkbox"
     checked={openNow}
@@ -691,7 +705,7 @@ setAssistantSuggestions(
   />
   {isHindi ? "अभी खुला है" : "Open Now"}
 </label>
-<label className="flex cursor-pointer items-center gap-2 text-[#153b36]">
+<label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#dce8e4] bg-white px-4 text-sm text-[#153b36]">
   <input
     type="checkbox"
     checked={showSavedOnly}
@@ -700,6 +714,7 @@ setAssistantSuggestions(
   />
   {isHindi ? "केवल पसंदीदा" : "Saved only"}
 </label>
+</div>
 
 </div>
 
@@ -753,6 +768,8 @@ setAssistantSuggestions(
     distance: `${item.distance_km} km`,
     price: `₹${item.min_fee} – ₹${item.max_fee}`,
     isOpen: item.is_open,
+    isGovernment: item.is_government,
+    acceptsAyushman: item.accepts_ayushman,
     color: [
       "bg-[#e0f5ee] text-[#007963]",
       "bg-[#e8efff] text-[#5273c7]",
@@ -813,6 +830,12 @@ setAssistantSuggestions(
         <p className="mt-1 text-sm text-[#647772]">
           {hospital.type}
         </p>
+        {(hospital.isGovernment || hospital.acceptsAyushman) && (
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+            {hospital.isGovernment && <span className="rounded-full bg-[#e4f5ec] px-3 py-1 text-[#087b58]">Government hospital</span>}
+            {hospital.acceptsAyushman && <span className="rounded-full bg-[#fff2d8] px-3 py-1 text-[#9a6500]">Ayushman accepted*</span>}
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
 

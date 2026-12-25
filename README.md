@@ -1,6 +1,6 @@
 # CareKhoj
 
-**Bilingual healthcare discovery and cost-planning prototype for Jaipur.**
+**Bilingual healthcare discovery and cost-planning prototype for Bhopal.**
 
 CareKhoj helps people discover nearby care options, compare estimated costs, and build a simple healthcare budget plan. It is designed to make early healthcare decisions easier to understand in both English and Hindi.
 
@@ -105,7 +105,7 @@ http://localhost:3000
 
 ## Demo flow
 
-1. Search or filter hospitals in Jaipur.
+1. Search or filter hospitals in Bhopal.
 2. Open hospital details and save a hospital.
 3. Create a cost estimate using diagnostics, treatment, room category, and budget.
 4. Switch between English and Hindi to show bilingual support.

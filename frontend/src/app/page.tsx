@@ -246,6 +246,9 @@ const handleSearch = async (suggestedMessage?: string) => {
   setAssistantEmergency(false);
   setAssistantSuggestions([]);
 
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/assistant`,
@@ -254,6 +257,7 @@ const handleSearch = async (suggestedMessage?: string) => {
         headers: {
           "Content-Type": "application/json",
         },
+        signal: controller.signal,
         body: JSON.stringify({ message }),
       }
     );
@@ -282,6 +286,7 @@ setAssistantSuggestions(
         : "Unable to get a response from the assistant. Please try again."
     );
   } finally {
+    window.clearTimeout(timeout);
     setAssistantLoading(false);
   }
 };
